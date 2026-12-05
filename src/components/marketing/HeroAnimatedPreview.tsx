@@ -39,7 +39,7 @@ export const HERO_PREVIEW_SLIDES: HeroSlide[] = [
     titleEn: "Dashboard",
     subtitleAr: "رؤية شاملة على أعمال المكتب",
     subtitleEn: "Complete view of firm operations",
-    imageSrc: "/assets/figma-landing/hero-dashboard.png",
+    imageSrc: "/assets/site-screens/firm-dashboard.png",
     badgeAr: "الرئيسية",
     badgeEn: "Home",
     statsAr: [
@@ -82,7 +82,7 @@ export const HERO_PREVIEW_SLIDES: HeroSlide[] = [
     titleEn: "Matters",
     subtitleAr: "متابعة القضايا وتحديثاتها اليومية",
     subtitleEn: "Track matters and daily updates",
-    imageSrc: "/assets/figma-landing/matters.png",
+    imageSrc: "/assets/site-screens/firm-matters.png",
     badgeAr: "القضايا",
     badgeEn: "Matters",
     statsAr: [
@@ -127,7 +127,7 @@ export const HERO_PREVIEW_SLIDES: HeroSlide[] = [
     titleEn: "Appointments",
     subtitleAr: "ترتيب مواعيد المكتب والتنبيهات",
     subtitleEn: "Schedule firm dates and reminders",
-    imageSrc: "/assets/figma-landing/admin-wide.png",
+    imageSrc: "/assets/site-screens/firm-analytics.png",
     badgeAr: "المواعيد",
     badgeEn: "Schedule",
     statsAr: [
@@ -170,7 +170,7 @@ export const HERO_PREVIEW_SLIDES: HeroSlide[] = [
     titleEn: "Hearings",
     subtitleAr: "استعراض الجلسات القادمة والمحكمة",
     subtitleEn: "Upcoming court sessions at a glance",
-    imageSrc: "/assets/figma-landing/lawyer-ui.png",
+    imageSrc: "/assets/site-screens/firm-hearings.png",
     badgeAr: "الجلسات",
     badgeEn: "Hearings",
     statsAr: [
@@ -213,7 +213,7 @@ export const HERO_PREVIEW_SLIDES: HeroSlide[] = [
     titleEn: "Documents",
     subtitleAr: "مستندات القضايا وملفات العقود",
     subtitleEn: "Organized case files and briefs",
-    imageSrc: "/assets/figma-landing/docs-preview.png",
+    imageSrc: "/assets/site-screens/firm-documents.png",
     badgeAr: "المستندات",
     badgeEn: "Docs",
     statsAr: [
@@ -312,7 +312,7 @@ export function HeroAnimatedPreview({
       {/* Subtle Ambient Aura behind paired screens */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-[36px] bg-radial from-[#ff8a52]/18 via-transparent to-transparent blur-2xl"
+        className="pointer-events-none absolute -inset-4 rounded-[36px] bg-radial from-[#72dec8]/20 via-transparent to-transparent blur-2xl"
       />
 
       {/* Main Interactive Desktop Preview Window (55:100) */}
@@ -320,22 +320,22 @@ export function HeroAnimatedPreview({
         data-node-id="55:100"
         className="relative z-10 ms-auto mt-[22px] flex w-full max-w-[448px] flex-col overflow-hidden rounded-[12px] border-[3px] border-white bg-white shadow-2xl max-sm:mt-0 max-sm:max-w-full"
       >
-        {/* Top Dark App Bar */}
+        {/* Top Dark Emerald App Bar */}
         <div
           data-node-id="55:101"
-          className="flex w-full items-center justify-between gap-[8px] bg-[#141316] px-[12px] py-[9px] sm:ps-[38px]"
+          className="flex w-full items-center justify-between gap-[8px] bg-[#0b2925] px-[12px] py-[9px] sm:ps-[38px]"
         >
           <p className="text-[14px] font-bold leading-[1.6] text-white">
             {isAr ? "قضايانا" : "Qadayana"}
           </p>
           <div className="flex items-center gap-[8px]">
-            <p className="text-[9px] font-normal leading-[1.6] text-[#fff0e7]">
+            <p className="text-[9px] font-normal leading-[1.6] text-[#d6ebe7]">
               {isAr
                 ? "المستندات · المواعيد · القضايا"
                 : "Docs · Schedule · Matters"}
             </p>
-            <span className="inline-flex items-center gap-[4px] rounded-full bg-white/10 px-[7px] py-[1.5px] text-[9px] font-bold text-[#ff9e70]">
-              <span className="size-[5px] animate-pulse rounded-full bg-[#ff8a52]" />
+            <span className="inline-flex items-center gap-[4px] rounded-full bg-white/10 px-[7px] py-[1.5px] text-[9px] font-bold text-[#72dec8]">
+              <span className="size-[5px] animate-pulse rounded-full bg-[#72dec8]" />
               {isAr ? current.badgeAr : current.badgeEn}
             </span>
           </div>
@@ -350,14 +350,14 @@ export function HeroAnimatedPreview({
             <p className="text-[12px] font-bold leading-[1.6] text-[#161b26]">
               {isAr ? current.titleAr : current.titleEn}
             </p>
-            <p className="truncate text-[9px] font-normal leading-[1.6] text-[#655d58]">
+            <p className="truncate text-[9px] font-normal leading-[1.6] text-[#4b5e5a]">
               {isAr ? current.subtitleAr : current.subtitleEn}
             </p>
           </div>
 
           <div
             data-node-id="55:108"
-            className="relative h-[231px] w-full overflow-hidden rounded-[8px] border border-[#e7e0d8] bg-[#f8f6f2]"
+            className="relative h-[231px] w-full overflow-hidden rounded-[8px] border border-[#dce6e4] bg-[#f4f8f7]"
           >
             {HERO_PREVIEW_SLIDES.map((slide, idx) => {
               const isActive = idx === activeIndex;
@@ -367,7 +367,7 @@ export function HeroAnimatedPreview({
                   key={slide.id}
                   aria-hidden={!isActive}
                   className={cn(
-                    "absolute inset-0 overflow-hidden bg-[#f8f6f2] transition-all duration-200 ease-out",
+                    "absolute inset-0 overflow-hidden bg-[#f4f8f7] transition-all duration-200 ease-out",
                     isActive
                       ? "z-20 pointer-events-auto opacity-100 translate-y-0"
                       : "z-0 pointer-events-none opacity-0 translate-y-2"
@@ -379,7 +379,7 @@ export function HeroAnimatedPreview({
                       isActive && !isPaused ? "j2-hero-scroll-track" : ""
                     )}
                   >
-                    <div className="w-full overflow-hidden rounded-[6px] border border-[#e7e0d8] bg-white">
+                    <div className="w-full overflow-hidden rounded-[6px] border border-[#dce6e4] bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={slide.imageSrc}
@@ -392,21 +392,21 @@ export function HeroAnimatedPreview({
                       {rows.map((row, rowIdx) => (
                         <div
                           key={`${slide.id}-${rowIdx}-${row.code}`}
-                          className="flex items-center justify-between gap-[8px] rounded-[6px] border border-[#e7e0d8] bg-white px-[8px] py-[6px]"
+                          className="flex items-center justify-between gap-[8px] rounded-[6px] border border-[#dce6e4] bg-white px-[8px] py-[6px]"
                         >
                           <div className="flex min-w-0 flex-col">
                             <span className="truncate text-[9px] font-bold text-[#161b26]">
                               {row.title}
                             </span>
-                            <span className="truncate text-[8px] text-[#655d58]">
+                            <span className="truncate text-[8px] text-[#4b5e5a]">
                               {row.meta}
                             </span>
                           </div>
                           <div className="flex shrink-0 items-center gap-[5px]">
-                            <span className="font-latin text-[8px] font-bold text-[#655d58]">
+                            <span className="font-latin text-[8px] font-bold text-[#4b5e5a]">
                               {row.code}
                             </span>
-                            <span className="rounded-full bg-[#fff0e6] px-[6px] py-[1px] text-[8px] font-bold text-[#b44318]">
+                            <span className="rounded-full bg-[#e2f5f1] px-[6px] py-[1px] text-[8px] font-bold text-[#0e6b5e]">
                               {row.status}
                             </span>
                           </div>
@@ -419,14 +419,14 @@ export function HeroAnimatedPreview({
             })}
 
             {/* Compact Live Stat Ribbon Pinned at Bottom of Scroll Frame */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-between gap-[6px] border-t border-[#e7e0d8]/90 bg-white/95 px-[10px] py-[5px] backdrop-blur-xs">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-between gap-[6px] border-t border-[#dce6e4]/90 bg-white/95 px-[10px] py-[5px] backdrop-blur-xs">
               <div className="flex items-center gap-[10px]">
                 {stats.map((st) => (
                   <div key={st.label} className="flex items-baseline gap-[4px]">
-                    <span className="font-latin text-[11px] font-bold text-[#b44318]">
+                    <span className="font-latin text-[11px] font-bold text-[#0e6b5e]">
                       {st.value}
                     </span>
-                    <span className="text-[9px] font-medium text-[#655d58]">
+                    <span className="text-[9px] font-medium text-[#4b5e5a]">
                       {st.label}
                     </span>
                   </div>
@@ -442,8 +442,8 @@ export function HeroAnimatedPreview({
                     className={cn(
                       "pointer-events-auto h-[4px] cursor-pointer rounded-full transition-all duration-300",
                       idx === activeIndex
-                        ? "w-[14px] bg-[#ff8a52]"
-                        : "w-[5px] bg-[#e7e0d8] hover:bg-[#ff9e70]"
+                        ? "w-[14px] bg-[#0e6b5e]"
+                        : "w-[5px] bg-[#dce6e4] hover:bg-[#72dec8]"
                     )}
                   />
                 ))}
@@ -453,7 +453,7 @@ export function HeroAnimatedPreview({
             {!isPaused && (
               <div
                 key={`progress-${activeIndex}`}
-                className="j2-hero-progress-fill pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] bg-[#ff8a52]"
+                className="j2-hero-progress-fill pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] bg-[#0e6b5e]"
               />
             )}
           </div>
@@ -469,8 +469,8 @@ export function HeroAnimatedPreview({
                   className={cn(
                     "cursor-pointer rounded-[6px] px-[9px] py-[8px] text-center text-[10px] font-bold leading-[1.6] transition-all",
                     tabActive
-                      ? "bg-[#ffd5be] text-[#b44318] shadow-xs ring-1 ring-[#ff8a52]/40"
-                      : "bg-[#f8f6f2] text-[#b44318] hover:bg-[#fff0e6]"
+                      ? "bg-[#d4f1ea] text-[#0e6b5e] shadow-xs ring-1 ring-[#0e6b5e]/30"
+                      : "bg-[#f4f8f7] text-[#0e6b5e] hover:bg-[#e2f5f1]"
                   )}
                 >
                   {isAr ? tab.labelAr : tab.labelEn}
@@ -491,11 +491,11 @@ export function HeroAnimatedPreview({
         {/* Mobile Notch & Sync Status Header */}
         <div
           data-node-id="55:117"
-          className="flex w-full flex-col items-center gap-[5px] bg-[#141316] px-[10px] py-[8px] text-center"
+          className="flex w-full flex-col items-center gap-[5px] bg-[#0b2925] px-[10px] py-[8px] text-center"
         >
           <span className="h-[3px] w-[28px] rounded-full bg-white/25" />
           <div className="flex w-full items-center justify-between gap-[4px]">
-            <span className="text-[9px] font-bold text-[#ff9e70]">
+            <span className="text-[9px] font-bold text-[#72dec8]">
               {isAr ? "جوال المحامي" : "Mobile App"}
             </span>
             <span className="inline-flex items-center gap-[3px] text-[8px] font-medium text-emerald-400">
@@ -508,7 +508,7 @@ export function HeroAnimatedPreview({
         {/* Dynamic Mobile Screen Morphing Body */}
         <div
           data-node-id="55:119"
-          className="relative flex h-[242px] w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#fff7f1] to-[#fff0e6] px-[11px] py-[14px] text-center"
+          className="relative flex h-[242px] w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#f4fbf9] to-[#e2f5f1] px-[11px] py-[14px] text-center"
         >
           {HERO_PREVIEW_SLIDES.map((slide, idx) => {
             const isActive = idx === activeIndex;
@@ -517,18 +517,18 @@ export function HeroAnimatedPreview({
                 key={`mob-${slide.id}`}
                 aria-hidden={!isActive}
                 className={cn(
-                  "absolute inset-0 flex flex-col items-center justify-between bg-gradient-to-b from-[#fff7f1] to-[#fff0e6] px-[11px] py-[14px] transition-all duration-200 ease-out",
+                  "absolute inset-0 flex flex-col items-center justify-between bg-gradient-to-b from-[#f4fbf9] to-[#e2f5f1] px-[11px] py-[14px] transition-all duration-200 ease-out",
                   isActive
                     ? "z-20 opacity-100 translate-y-0 scale-100"
                     : "z-0 pointer-events-none opacity-0 translate-y-2 scale-95"
                 )}
               >
-                <span className="rounded-full bg-[#ffdccb] px-[8px] py-[2px] text-[9px] font-bold text-[#b44318]">
+                <span className="rounded-full bg-[#d4f1ea] px-[8px] py-[2px] text-[9px] font-bold text-[#0e6b5e]">
                   {isAr ? slide.mobileCard.tagAr : slide.mobileCard.tagEn}
                 </span>
 
-                <div className="flex size-[72px] items-center justify-center rounded-full border-2 border-[#ff8a52]/40 bg-white shadow-sm">
-                  <span className="font-latin text-[22px] font-bold text-[#b44318]">
+                <div className="flex size-[72px] items-center justify-center rounded-full border-2 border-[#0e6b5e]/30 bg-white shadow-sm">
+                  <span className="font-latin text-[22px] font-bold text-[#0e6b5e]">
                     {isAr ? slide.mobileCard.metricAr : slide.mobileCard.metricEn}
                   </span>
                 </div>
@@ -539,14 +539,14 @@ export function HeroAnimatedPreview({
                       ? slide.mobileCard.headlineAr
                       : slide.mobileCard.headlineEn}
                   </p>
-                  <p className="text-[9px] leading-[1.45] text-[#655d58]">
+                  <p className="text-[9px] leading-[1.45] text-[#4b5e5a]">
                     {isAr
                       ? slide.mobileCard.detailAr
                       : slide.mobileCard.detailEn}
                   </p>
                 </div>
 
-                <div className="w-full rounded-[8px] bg-white px-[6px] py-[5px] shadow-2xs ring-1 ring-[#e7e0d8]">
+                <div className="w-full rounded-[8px] bg-white px-[6px] py-[5px] shadow-2xs ring-1 ring-[#dce6e4]">
                   <p className="text-[9px] font-bold text-[#0e6b5e]">
                     {isAr ? slide.mobileCard.statusAr : slide.mobileCard.statusEn}
                   </p>

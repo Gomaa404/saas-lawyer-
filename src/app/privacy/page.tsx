@@ -23,9 +23,9 @@ export default function PrivacyPolicyPage() {
       titleAr: "2. عزل مساحات العمل لكل مكتب",
       titleEn: "2. Tenant & Workspace Isolation",
       bodyAr:
-        "يعمل كل مكتب محاماة في نطاق معزول بصلاحيات مستقلة للمحامين وفريق العمل؛ ولا تصل لوحة الإدارة العليا إلى المحتوى التفصيلي للقضايا إلا في الحدود النظامية المصرح بها.",
+        "يعمل كل مكتب محاماة في نطاق معزول بصلاحيات مستقلة للمحامين وفريق العمل؛ ولا يُسمح بالوصول إلى المحتوى التفصيلي للقضايا إلا لأعضاء المكتب المخوّلين وفق صلاحياتهم.",
       bodyEn:
-        "Every law firm operates within an isolated workspace with role-based boundaries separated from platform-level administration.",
+        "Every law firm operates within an isolated workspace with role-based boundaries strictly limited to authorized firm members.",
     },
     {
       titleAr: "3. الامتثال لنظام حماية البيانات الشخصية (PDPL)",
@@ -47,15 +47,15 @@ export default function PrivacyPolicyPage() {
 
   return (
     <PublicSiteShell activeNav="privacy">
-      <section className="w-full bg-[#141316] px-[80px] py-[48px] text-[#fff9f4] max-xl:px-[32px] max-sm:px-[16px]">
+      <section className="w-full bg-gradient-to-b from-[#0b2925] to-[#0f3d37] px-[80px] pb-[48px] pt-[128px] text-white max-xl:px-[32px] max-sm:px-[16px]">
         <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-[10px]">
-          <span className="font-latin text-[12px] font-bold text-[#ff9e70]">
+          <span className="font-latin text-[12px] font-bold text-[#72dec8]">
             PRIVACY POLICY · QADAYANA 2026
           </span>
           <h1 className="text-[36px] font-bold max-sm:text-[26px]">
             {isAr ? "سياسة الخصوصية وحماية البيانات" : "Privacy Policy"}
           </h1>
-          <p className="text-[14px] text-[#c9bfba]">
+          <p className="text-[14px] text-[#cbe5df]">
             {isAr
               ? "آخر تحديث: 5 ديسمبر 2026 · منصة قضايانا السحابية لإدارة مكاتب المحاماة"
               : "Last updated: December 5, 2026 · Qadayana Cloud Law Firm Platform"}
@@ -79,11 +79,23 @@ export default function PrivacyPolicyPage() {
         ))}
 
         <div className="flex flex-wrap items-center justify-between gap-[12px] pt-[8px]">
-          <Link href="/terms">
-            <J2Button type="button">
-              {isAr ? "الانتقال إلى الشروط والأحكام" : "View Terms & Conditions"}
-            </J2Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-[8px]">
+            <Link href="/terms">
+              <J2Button type="button">
+                {isAr ? "اتفاقية الاستخدام" : "Terms of Use"}
+              </J2Button>
+            </Link>
+            <Link href="/help">
+              <J2Button type="button">
+                {isAr ? "مركز المساعدة" : "Help Center"}
+              </J2Button>
+            </Link>
+            <Link href="/complaints">
+              <J2Button type="button">
+                {isAr ? "منصة الشكاوى" : "Complaints"}
+              </J2Button>
+            </Link>
+          </div>
           <Link href="/support">
             <J2Button type="button" j2Variant="admin">
               {isAr ? "تواصل مع مسؤول الخصوصية" : "Contact support"}

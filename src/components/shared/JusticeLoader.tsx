@@ -5,8 +5,8 @@ import { cn } from "cn";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Animated Legal Scale of Justice Loader — used for sign-in, sign-out (logout),
- * workspace entry/exit transitions, and role switching.
+ * Refined Qadayana Transition & Loading Screen — minimal open canvas,
+ * subtle emerald ambient glow, architectural balance emblem, and fluid progress beam.
  */
 export function J2JusticeLoader({
   tone = "firm",
@@ -31,91 +31,90 @@ export function J2JusticeLoader({
       aria-live="polite"
       className={cn(
         fullscreen
-          ? "fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas/85 px-[24px] py-[24px] backdrop-blur-md"
-          : "flex min-h-[320px] flex-col items-center justify-center px-[24px] py-[24px]",
+          ? "fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas/95 px-[24px] py-[24px] backdrop-blur-lg"
+          : "relative flex min-h-[340px] flex-col items-center justify-center px-[24px] py-[24px]",
         className
       )}
     >
-      <div className="flex w-full max-w-[400px] flex-col items-center gap-[18px] rounded-[24px] border border-line bg-surface p-[32px] text-center shadow-xl">
-        {/* Animated Scales of Justice Emblem */}
-        <div className="relative flex size-[116px] items-center justify-center">
-          {/* Outer subtle spinning halo arc */}
+      {/* Subtle ambient radial tint directly on canvas — no clumsy outer box */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute size-[340px] rounded-full opacity-20 blur-3xl",
+          isAdmin ? "bg-admin" : "bg-identity-accent"
+        )}
+      />
+
+      <div className="relative z-10 flex w-full max-w-[380px] flex-col items-center gap-[22px] text-center">
+        {/* Clean Qadayana Balance Monogram with Calm Breathing Halo */}
+        <div className="relative flex size-[88px] items-center justify-center">
           <div
+            aria-hidden="true"
             className={cn(
-              "absolute inset-0 animate-spin rounded-full border-2 border-transparent",
-              isAdmin
-                ? "border-t-admin border-r-admin/40"
-                : "border-t-identity-accent border-r-identity-accent/40"
+              "absolute inset-0 animate-pulse rounded-[24px] opacity-25",
+              isAdmin ? "bg-admin-soft ring-1 ring-admin/30" : "bg-identity-tint ring-1 ring-identity-accent/30"
             )}
-            style={{ animationDuration: "2.4s" }}
           />
           <div
             className={cn(
-              "flex size-[96px] items-center justify-center rounded-full",
-              isAdmin ? "bg-admin-soft/65" : "bg-identity-tint/70"
+              "relative flex size-[68px] items-center justify-center rounded-[20px] shadow-sm",
+              isAdmin
+                ? "bg-admin text-on-admin"
+                : "bg-identity-accent text-identity-on-accent"
             )}
           >
             <svg
               viewBox="0 0 120 120"
-              width="74"
-              height="74"
+              width="38"
+              height="38"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
-              className={cn(isAdmin ? "text-admin" : "text-identity-accent")}
             >
-              {/* Pedestal & Central Pillar */}
               <path
-                d="M42 98H78M50 92H70M60 22V92"
+                d="M42 98H78M52 91H68M60 22V91"
                 stroke="currentColor"
-                strokeWidth="4.5"
+                strokeWidth="5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              {/* Top crown */}
-              <circle cx="60" cy="20" r="4.5" fill="currentColor" />
-
-              {/* Tilting Beam */}
+              <circle cx="60" cy="20" r="5" fill="currentColor" />
               <g className="j2-scale-beam">
                 <path
-                  d="M22 32H98"
+                  d="M22 33H98"
                   stroke="currentColor"
-                  strokeWidth="4"
+                  strokeWidth="4.5"
                   strokeLinecap="round"
                 />
-                <circle cx="60" cy="32" r="5" fill="currentColor" />
+                <circle cx="60" cy="33" r="5" fill="currentColor" />
               </g>
-
-              {/* Left Hanging Pan */}
               <g className="j2-scale-pan-left">
                 <path
-                  d="M25 34L15 62H35L25 34Z"
+                  d="M25 35L15 62H35L25 35Z"
                   stroke="currentColor"
-                  strokeWidth="2.8"
+                  strokeWidth="3"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M12 62C12 69.5 18 74 25 74C32 74 38 69.5 38 62H12Z"
                   fill="currentColor"
-                  fillOpacity="0.22"
+                  fillOpacity="0.28"
                   stroke="currentColor"
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />
               </g>
-
-              {/* Right Hanging Pan */}
               <g className="j2-scale-pan-right">
                 <path
-                  d="M95 34L85 62H105L95 34Z"
+                  d="M95 35L85 62H105L95 35Z"
                   stroke="currentColor"
-                  strokeWidth="2.8"
+                  strokeWidth="3"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M82 62C82 69.5 88 74 95 74C102 74 108 69.5 108 62H82Z"
                   fill="currentColor"
-                  fillOpacity="0.22"
+                  fillOpacity="0.28"
                   stroke="currentColor"
                   strokeWidth="3"
                   strokeLinejoin="round"
@@ -125,37 +124,24 @@ export function J2JusticeLoader({
           </div>
         </div>
 
-        {/* Title + Subtext + Bouncing Dots */}
-        <div className="flex flex-col items-center gap-[6px]">
-          <h2 className="text-[22px] font-bold leading-[30px] text-ink">
+        {/* Crisp Editorial Copy + Sleek Hairline Progress Beam */}
+        <div className="flex flex-col items-center gap-[8px]">
+          <h2 className="text-[21px] font-bold leading-[29px] tracking-tight text-ink">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-[14px] leading-[20px] text-j2-muted">
+            <p className="max-w-[320px] text-[13.5px] leading-[21px] text-j2-muted">
               {subtitle}
             </p>
           )}
-          <div className="mt-[6px] flex items-center gap-[6px]">
-            <span
+
+          {/* Sleek horizontal beam instead of bouncing dots */}
+          <div className="mt-[10px] h-[3px] w-[200px] overflow-hidden rounded-full bg-line">
+            <div
               className={cn(
-                "size-[7px] animate-bounce rounded-full",
+                "j2-loader-beam h-full w-[45%] rounded-full",
                 isAdmin ? "bg-admin" : "bg-identity-accent"
               )}
-              style={{ animationDelay: "0ms" }}
-            />
-            <span
-              className={cn(
-                "size-[7px] animate-bounce rounded-full",
-                isAdmin ? "bg-admin" : "bg-identity-accent"
-              )}
-              style={{ animationDelay: "150ms" }}
-            />
-            <span
-              className={cn(
-                "size-[7px] animate-bounce rounded-full",
-                isAdmin ? "bg-admin" : "bg-identity-accent"
-              )}
-              style={{ animationDelay: "300ms" }}
             />
           </div>
         </div>
@@ -167,7 +153,7 @@ export function J2JusticeLoader({
 }
 
 /**
- * In-screen Skeleton Loading layouts matching Jam3tak cards & tables.
+ * In-screen Skeleton Loading layouts with clean hairline rows (no nested boxes).
  */
 export function WorkspaceSkeleton({
   variant = "dashboard",
@@ -181,23 +167,22 @@ export function WorkspaceSkeleton({
       <div
         aria-busy="true"
         aria-label="Loading records"
-        className="flex flex-col gap-[10px] py-[4px]"
+        className="flex flex-col divide-y divide-line/70"
       >
         {Array.from({ length: rows }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-line/60 bg-raised/70 px-[14px] py-[12px]"
+            className="flex flex-wrap items-center justify-between gap-[12px] py-[13px]"
           >
             <div className="flex min-w-[180px] flex-1 flex-col gap-[6px]">
-              <Skeleton className="h-[16px] w-[190px] rounded-[6px] bg-j2-neutral" />
-              <Skeleton className="h-[12px] w-[96px] rounded-[6px] bg-j2-neutral" />
+              <Skeleton className="h-[15px] w-[190px] rounded-[6px] bg-j2-neutral" />
+              <Skeleton className="h-[11px] w-[96px] rounded-[6px] bg-j2-neutral" />
             </div>
             <Skeleton className="h-[14px] w-[120px] rounded-[6px] bg-j2-neutral" />
-            <Skeleton className="h-[14px] w-[100px] rounded-[6px] bg-j2-neutral" />
-            <Skeleton className="h-[26px] w-[76px] rounded-[99px] bg-j2-neutral" />
+            <Skeleton className="h-[24px] w-[72px] rounded-[99px] bg-j2-neutral" />
             <div className="flex items-center gap-[6px]">
-              <Skeleton className="size-[34px] rounded-[10px] bg-j2-neutral" />
-              <Skeleton className="size-[34px] rounded-[10px] bg-j2-neutral" />
+              <Skeleton className="size-[30px] rounded-[8px] bg-j2-neutral" />
+              <Skeleton className="size-[30px] rounded-[8px] bg-j2-neutral" />
             </div>
           </div>
         ))}
@@ -206,26 +191,29 @@ export function WorkspaceSkeleton({
   }
 
   return (
-    <div aria-busy="true" className="flex flex-col gap-[14px]">
-      {/* Hero / Header Skeleton */}
-      <Skeleton className="h-[118px] w-full rounded-[20px] bg-j2-neutral" />
+    <div aria-busy="true" className="flex flex-col gap-[16px]">
+      {/* Unified Header Skeleton */}
+      <div className="flex flex-col gap-[8px] border-b border-line pb-[16px]">
+        <Skeleton className="h-[28px] w-[220px] rounded-[8px] bg-j2-neutral" />
+        <Skeleton className="h-[14px] w-[320px] rounded-[6px] bg-j2-neutral" />
+      </div>
 
-      {/* 3 KPIs Skeleton */}
+      {/* Unified KPI Strip Skeleton */}
       <div className="grid grid-cols-1 gap-[12px] md:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-surface p-[18px]"
+            className="flex flex-col gap-[10px] rounded-[14px] border border-line/80 bg-surface p-[18px]"
           >
-            <Skeleton className="h-[14px] w-[110px] rounded-[6px] bg-j2-neutral" />
-            <Skeleton className="h-[34px] w-[72px] rounded-[8px] bg-j2-neutral" />
+            <Skeleton className="h-[13px] w-[110px] rounded-[6px] bg-j2-neutral" />
+            <Skeleton className="h-[32px] w-[72px] rounded-[8px] bg-j2-neutral" />
           </div>
         ))}
       </div>
 
-      {/* Chart + Focus Card Skeleton */}
+      {/* Chart + Side Column Skeleton */}
       <div className="grid grid-cols-1 gap-[12px] lg:grid-cols-[1fr_284px]">
-        <div className="flex flex-col justify-between gap-[16px] rounded-[16px] border border-line bg-surface p-[18px]">
+        <div className="flex flex-col justify-between gap-[16px] rounded-[14px] border border-line/80 bg-surface p-[18px]">
           <div className="flex flex-col gap-[6px]">
             <Skeleton className="h-[18px] w-[160px] rounded-[6px] bg-j2-neutral" />
             <Skeleton className="h-[13px] w-[120px] rounded-[6px] bg-j2-neutral" />
@@ -239,7 +227,7 @@ export function WorkspaceSkeleton({
             <Skeleton className="h-[92%] flex-1 rounded-[10px] bg-j2-neutral" />
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-[12px] rounded-[16px] border border-line bg-raised p-[18px]">
+        <div className="flex flex-col justify-between gap-[12px] rounded-[14px] border border-line/80 bg-surface p-[18px]">
           <div className="flex flex-col gap-[8px]">
             <Skeleton className="h-[12px] w-[90px] rounded-[6px] bg-j2-neutral" />
             <Skeleton className="h-[22px] w-[170px] rounded-[6px] bg-j2-neutral" />
@@ -250,10 +238,10 @@ export function WorkspaceSkeleton({
       </div>
 
       {/* Table Section Skeleton */}
-      <div className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-surface p-[18px]">
+      <div className="flex flex-col gap-[10px] rounded-[14px] border border-line/80 bg-surface p-[18px]">
         <div className="flex items-center justify-between">
-          <Skeleton className="h-[20px] w-[150px] rounded-[6px] bg-j2-neutral" />
-          <Skeleton className="h-[26px] w-[80px] rounded-[99px] bg-j2-neutral" />
+          <Skeleton className="h-[18px] w-[150px] rounded-[6px] bg-j2-neutral" />
+          <Skeleton className="h-[24px] w-[80px] rounded-[99px] bg-j2-neutral" />
         </div>
         <WorkspaceSkeleton variant="table" rows={rows} />
       </div>

@@ -246,8 +246,8 @@ export default function FirmBrandingPage() {
             </h3>
             <p className="text-[13px] leading-[19px] text-j2-muted">
               {isAr
-                ? "الموقع العام ولوحة الإدارة يحتفظان بهوية قضايانا البرتقالية. تخصيص الهوية هنا لا يغيّر أي مكتب آخر."
-                : "The site and platform admin keep Qadayana’s copper-orange identity. This customization does not change other firms."}
+                ? "الموقع العام يحتفظ بهوية قضايانا الخضراء الزمردية. تخصيص الهوية هنا يطبق على مساحة مكتبك وصفحة محاميه فقط."
+                : "The public site keeps Qadayana’s emerald green identity. This customization applies only to your firm and its lawyer space."}
             </p>
           </div>
           <div className="flex flex-col gap-[4px] rounded-[12px] bg-surface p-[14px]">

@@ -356,13 +356,13 @@ export default function FirmOverviewPage() {
               id: "scheduled",
               label: isAr ? "جلسة قادمة" : "Scheduled",
               value: scheduledCount,
-              color: "var(--j2-admin)",
+              color: "#14b8a6",
             },
             {
               id: "closed",
               label: isAr ? "مغلقة" : "Closed",
               value: closedCount,
-              color: "var(--j2-success)",
+              color: "#64748b",
             },
           ]}
         />

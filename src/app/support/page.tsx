@@ -95,9 +95,9 @@ export default function SupportAndCustomerCarePage() {
 
   return (
     <PublicSiteShell activeNav="support">
-      <section className="w-full bg-[#141316] px-[80px] py-[56px] text-[#fff9f4] max-xl:px-[32px] max-sm:px-[16px]">
+      <section className="w-full bg-gradient-to-b from-[#0b2925] to-[#0f3d37] px-[80px] pb-[56px] pt-[132px] text-white max-xl:px-[32px] max-sm:px-[16px]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[14px]">
-          <span className="inline-flex w-fit items-center rounded-full bg-[#ffdccb] px-[14px] py-[4px] text-[12px] font-bold text-[#b44318]">
+          <span className="inline-flex w-fit items-center rounded-full bg-[#d4f1ea] px-[14px] py-[4px] text-[12px] font-bold text-[#0e6b5e]">
             {isAr ? "الدعم الفني وخدمة العملاء" : "SUPPORT & CUSTOMER CARE"}
           </span>
           <h1 className="text-[40px] font-bold leading-[1.3] max-sm:text-[30px]">
@@ -105,7 +105,7 @@ export default function SupportAndCustomerCarePage() {
               ? "فريق قضايانا جاهز لمساعدة مكتبك"
               : "Qadayana Customer Care & Technical Support"}
           </h1>
-          <p className="max-w-[660px] text-[16px] leading-[1.7] text-[#c9bfba]">
+          <p className="max-w-[660px] text-[16px] leading-[1.7] text-[#cbe5df]">
             {isAr
               ? "أرسل تذكرة دعم مباشر أو تواصل معنا بشأن الإعداد، نقل بيانات المكتب، أو الفواتير والصلاحيات."
               : "Open a support ticket or connect with our onboarding specialists for workspace setup, data import, or billing questions."}
@@ -116,7 +116,7 @@ export default function SupportAndCustomerCarePage() {
       <section className="mx-auto flex w-full max-w-[1440px] flex-col gap-[28px] px-[80px] py-[48px] max-xl:px-[32px] max-sm:px-[16px]">
         <div className="grid grid-cols-1 gap-[16px] md:grid-cols-3">
           <div className="flex items-start gap-[12px] rounded-[16px] border border-line bg-surface p-[20px]">
-            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#fff0e6] text-[#b44318]">
+            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-firm-soft text-firm">
               <ClockIcon className="size-5" />
             </span>
             <div className="flex flex-col gap-[4px]">
@@ -132,7 +132,7 @@ export default function SupportAndCustomerCarePage() {
           </div>
 
           <div className="flex items-start gap-[12px] rounded-[16px] border border-line bg-surface p-[20px]">
-            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#fff0e6] text-[#b44318]">
+            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-firm-soft text-firm">
               <HeadphonesIcon className="size-5" />
             </span>
             <div className="flex flex-col gap-[4px]">
@@ -148,14 +148,14 @@ export default function SupportAndCustomerCarePage() {
           </div>
 
           <div className="flex items-start gap-[12px] rounded-[16px] border border-line bg-surface p-[20px]">
-            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#fff0e6] text-[#b44318]">
+            <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-firm-soft text-firm">
               <MailIcon className="size-5" />
             </span>
             <div className="flex flex-col gap-[4px]">
               <h2 className="text-[16px] font-bold text-ink">
                 {isAr ? "البريد المباشر" : "Direct Email"}
               </h2>
-              <p dir="ltr" className="font-latin text-[13px] font-bold text-[#b44318]">
+              <p dir="ltr" className="font-latin text-[13px] font-bold text-firm">
                 care@qadayana.sa
               </p>
             </div>
@@ -304,7 +304,7 @@ export default function SupportAndCustomerCarePage() {
 
           <div className="flex flex-col gap-[14px] rounded-[16px] border border-line bg-surface p-[24px]">
             <h3 className="flex items-center gap-[8px] text-[18px] font-bold text-ink">
-              <MessageSquareIcon className="size-4 text-[#b44318]" />
+              <MessageSquareIcon className="size-4 text-firm" />
               <span>{isAr ? "أسئلة سريعة شائعة" : "Quick FAQs"}</span>
             </h3>
             <div className="flex flex-col gap-[12px]">
@@ -341,7 +341,7 @@ export default function SupportAndCustomerCarePage() {
                 </div>
               ))}
             </div>
-            <Link href="/guide" className="text-[13px] font-bold text-[#b44318] hover:underline">
+            <Link href="/guide" className="text-[13px] font-bold text-firm hover:underline">
               {isAr ? "تصفح دليل التشغيل الكامل ←" : "Browse the full platform guide →"}
             </Link>
           </div>

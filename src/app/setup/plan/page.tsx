@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { cn } from "cn";
 import { useAppStore } from "@/lib/store";
+import { BillingCycle, getCyclePricing } from "@/lib/pricing-plans";
 import { JourneyShell } from "@/components/shells/JourneyShell";
 import {
   J2Button,
   J2HeroBanner,
   J2Price,
-  J2RiyalIcon,
 } from "@/components/shared/Jam3takPrimitives";
 
 export default function ChooseFirmPlanPage() {
@@ -17,6 +18,9 @@ export default function ChooseFirmPlanPage() {
   const router = useRouter();
   const isAr = state.locale === "ar";
   const { essential, professional } = state.publishedPrices;
+  const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  const essentialPricing = getCyclePricing(essential, cycle);
+  const professionalPricing = getCyclePricing(professional, cycle);
 
   return (
     <JourneyShell
@@ -103,50 +107,86 @@ export default function ChooseFirmPlanPage() {
           {/* Paid */}
           <div className="flex flex-col justify-between gap-[14px] rounded-[16px] border border-line bg-surface p-[24px]">
             <div className="flex flex-col gap-[10px]">
-              <h2 className="text-[24px] font-bold text-ink">
-                {isAr ? "مدفوعة" : "Paid"}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-[8px]">
+                <h2 className="text-[24px] font-bold text-ink">
+                  {isAr ? "مدفوعة" : "Paid"}
+                </h2>
+                <div className="flex items-center gap-[4px]">
+                  <button
+                    type="button"
+                    onClick={() => setCycle("monthly")}
+                    className={cn(
+                      "cursor-pointer rounded-[8px] px-[9px] py-[4px] text-[11px] font-bold",
+                      cycle === "monthly"
+                        ? "bg-firm text-on-firm"
+                        : "bg-raised text-j2-muted"
+                    )}
+                  >
+                    {isAr ? "شهري" : "Monthly"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCycle("annual")}
+                    className={cn(
+                      "cursor-pointer rounded-[8px] px-[9px] py-[4px] text-[11px] font-bold",
+                      cycle === "annual"
+                        ? "bg-firm text-on-firm"
+                        : "bg-raised text-j2-muted"
+                    )}
+                  >
+                    {isAr ? "سنوي -20%" : "Annual -20%"}
+                  </button>
+                </div>
+              </div>
               <p className="text-[24px] font-bold text-admin">
                 {isAr ? "أساسية أو احترافية" : "Essential or Professional"}
               </p>
               <p className="text-[14px] text-j2-muted">
                 {isAr
-                  ? "اختار أساسية لفرق صغيرة أو احترافية لحدود أعلى."
-                  : "Choose Essential for small teams or Professional for higher limits."}
+                  ? "احصل على خصم سنوي 20% لما تشترك في الباقات السنوية عبر Stripe (تجريبي)."
+                  : "Get 20% off annual plans with Stripe Test checkout."}
               </p>
               <div className="grid grid-cols-2 gap-[10px]">
-                <div className="rounded-[12px] bg-raised p-[12px]">
-                  <p className="inline-flex items-center gap-[4px] text-[12px] font-bold text-j2-muted">
-                    <span>{isAr ? "الأساسية" : "Essential"}</span>
-                    <span>·</span>
-                    <J2RiyalIcon />
-                    <span>{isAr ? "/ شهر" : "/ mo"}</span>
+                <div className="rounded-[12px] border border-firm/35 bg-firm-soft/45 p-[12px]">
+                  <p className="text-[11px] font-bold text-firm">
+                    {isAr ? "اشترك فيها الكثيرون" : "Subscribed by many"}
+                  </p>
+                  <p className="text-[12px] font-bold text-j2-muted">
+                    {isAr ? "الأساسية · شهريًا" : "Essential · / mo"}
                   </p>
                   <p className="text-[22px] font-bold text-ink">
-                    <J2Price amount={essential} isAr={isAr} iconClassName="size-[0.78em]" />
+                    <J2Price
+                      amount={essentialPricing.effectiveMonthly}
+                      isAr={isAr}
+                      iconClassName="size-[0.78em]"
+                    />
                   </p>
                 </div>
                 <div className="rounded-[12px] bg-raised p-[12px]">
-                  <p className="inline-flex items-center gap-[4px] text-[12px] font-bold text-j2-muted">
-                    <span>{isAr ? "الاحترافية" : "Professional"}</span>
-                    <span>·</span>
-                    <J2RiyalIcon />
-                    <span>{isAr ? "/ شهر" : "/ mo"}</span>
+                  <p className="text-[11px] font-bold text-j2-muted">
+                    {isAr ? "للفرق المتنامية" : "For growing teams"}
+                  </p>
+                  <p className="text-[12px] font-bold text-j2-muted">
+                    {isAr ? "الاحترافية · شهريًا" : "Professional · / mo"}
                   </p>
                   <p className="text-[22px] font-bold text-ink">
-                    <J2Price amount={professional} isAr={isAr} iconClassName="size-[0.78em]" />
+                    <J2Price
+                      amount={professionalPricing.effectiveMonthly}
+                      isAr={isAr}
+                      iconClassName="size-[0.78em]"
+                    />
                   </p>
                 </div>
               </div>
             </div>
             <div className="flex flex-col gap-[8px]">
-              <Link href="/firm/billing/checkout?plan=essential">
-                <J2Button type="button" className="w-full">
+              <Link href={`/firm/billing/checkout?plan=essential&cycle=${cycle}`}>
+                <J2Button type="button" j2Variant="admin" className="w-full">
                   {isAr ? "اختر الأساسية" : "Choose Essential"}
                 </J2Button>
               </Link>
-              <Link href="/firm/billing/checkout?plan=professional">
-                <J2Button type="button" j2Variant="admin" className="w-full">
+              <Link href={`/firm/billing/checkout?plan=professional&cycle=${cycle}`}>
+                <J2Button type="button" className="w-full">
                   {isAr ? "اختر الاحترافية" : "Choose Professional"}
                 </J2Button>
               </Link>

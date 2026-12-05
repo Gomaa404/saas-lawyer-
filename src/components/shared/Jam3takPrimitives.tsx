@@ -183,7 +183,7 @@ export function J2KpiCard({
   tone?: "firm" | "admin";
 }) {
   return (
-    <div className="flex flex-1 min-w-0 flex-col gap-[6px] rounded-[16px] border border-line bg-surface px-[16px] py-[14px]">
+    <div className="flex flex-1 min-w-0 flex-col gap-[6px] rounded-[16px] border border-line/85 bg-surface px-[18px] py-[16px] transition-colors hover:border-ink/15">
       <div className="flex items-center justify-between gap-[8px]">
         <p className="text-[13px] font-bold leading-[18px] text-j2-muted">
           {label}
@@ -207,7 +207,7 @@ export function J2KpiCard({
         ) : null}
       </div>
       <div className="flex items-baseline justify-between gap-[8px]">
-        <p className="font-latin text-[34px] font-bold leading-[44px] text-ink">
+        <p className="font-latin text-[32px] font-bold tabular-nums leading-[42px] text-ink">
           {value}
         </p>
         {badgeText && (

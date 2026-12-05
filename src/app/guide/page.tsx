@@ -91,12 +91,12 @@ export default function SystemGuidePage() {
       href: "/firm/permissions",
       icon: ShieldCheckIcon,
       num: "07",
-      titleAr: "الصلاحيات والإدارة العليا",
-      titleEn: "Permissions & Platform Admin",
+      titleAr: "الأدوار والصلاحيات وحماية الفريق",
+      titleEn: "Roles, Permissions & Guards",
       descAr:
-        "فصل كامل بين صلاحيات المكتب الداخلية ولوحة الإدارة العليا المسؤولة عن المكاتب والباقات.",
+        "تحكم كامل في صلاحيات المحامين والموظفين والموكلين وحماية العضويات داخل مساحة مكتبك.",
       descEn:
-        "Strict role isolation separating law firm operations from platform-level administration.",
+        "Full control over attorney, staff, and client permissions within your firm workspace.",
     },
     {
       href: "/support",
@@ -113,9 +113,9 @@ export default function SystemGuidePage() {
 
   return (
     <PublicSiteShell activeNav="guide">
-      <section className="w-full bg-[#141316] px-[80px] py-[56px] text-[#fff9f4] max-xl:px-[32px] max-sm:px-[16px]">
+      <section className="w-full bg-gradient-to-b from-[#0b2925] to-[#0f3d37] px-[80px] pb-[56px] pt-[132px] text-white max-xl:px-[32px] max-sm:px-[16px]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[14px]">
-          <span className="inline-flex w-fit items-center rounded-full bg-[#ffdccb] px-[14px] py-[4px] text-[12px] font-bold text-[#b44318]">
+          <span className="inline-flex w-fit items-center rounded-full bg-[#d4f1ea] px-[14px] py-[4px] text-[12px] font-bold text-[#0e6b5e]">
             {isAr ? "دليل قضايانا الكامل" : "QADAYANA SYSTEM GUIDE"}
           </span>
           <h1 className="text-[40px] font-bold leading-[1.3] max-sm:text-[30px]">
@@ -123,10 +123,10 @@ export default function SystemGuidePage() {
               ? "دليل التشغيل والعمل على منصة قضايانا"
               : "Operating Guide for the Qadayana Platform"}
           </h1>
-          <p className="max-w-[680px] text-[16px] leading-[1.7] text-[#c9bfba]">
+          <p className="max-w-[680px] text-[16px] leading-[1.7] text-[#cbe5df]">
             {isAr
-              ? "تعرّف على كل أقسام المنصة وكيفية الانتقال بين مساحة المكتب، صفحة المحامي، الإحصائيات، ولوحة الإدارة العليا."
-              : "Explore every module and understand how workflows connect across the Firm Workspace, Lawyer Space, Analytics, and Admin Console."}
+              ? "تعرّف على كل أقسام المنصة وكيفية الانتقال بين مساحة المكتب، صفحة المحامي، الإحصائيات، وإدارة الصلاحيات."
+              : "Explore every module and understand how workflows connect across the Firm Workspace, Lawyer Space, Analytics, and Permissions."}
           </p>
         </div>
       </section>
@@ -136,16 +136,16 @@ export default function SystemGuidePage() {
           title={isAr ? "أدلة الأقسام والمسارات" : "Module Walkthroughs"}
           subtitle={
             isAr
-              ? "اضغط على أي قسم للانتقال المباشر وتجربة البيانات التفاعلية."
-              : "Click any module below to explore live screens and test validations."
+              ? "استعرض تفاصيل كل قسم أو انتقل مباشرة لبدء إنشاء مكتبك."
+              : "Explore every module and start your firm workspace."
           }
           action={
             <div className="flex flex-wrap gap-[8px]">
-              <Link href="/hub">
-                <J2Button type="button">{isAr ? "دليل الشاشات" : "Screen hub"}</J2Button>
+              <Link href="/sign-in">
+                <J2Button type="button">{isAr ? "تسجيل الدخول" : "Sign in"}</J2Button>
               </Link>
               <Link href="/setup/account">
-                <J2Button type="button" j2Variant="admin">
+                <J2Button type="button" j2Variant="firm">
                   {isAr ? "ابدأ التجربة الآن" : "Start workspace"}
                 </J2Button>
               </Link>
@@ -159,27 +159,27 @@ export default function SystemGuidePage() {
             return (
               <Link
                 key={m.href}
-                href={m.href}
-                className="group flex flex-col justify-between gap-[14px] rounded-[16px] border border-line bg-surface p-[22px] transition-all hover:-translate-y-0.5 hover:border-[#ff8a52] hover:shadow-md"
+                href="/setup/account"
+                className="group flex flex-col justify-between gap-[14px] rounded-[16px] border border-line bg-surface p-[22px] transition-all hover:-translate-y-0.5 hover:border-firm hover:shadow-md"
               >
                 <div className="flex flex-col gap-[10px]">
                   <div className="flex items-center justify-between">
-                    <span className="flex size-[40px] items-center justify-center rounded-[10px] bg-[#fff0e6] text-[#b44318] dark:bg-admin-soft">
+                    <span className="flex size-[40px] items-center justify-center rounded-[10px] bg-firm-soft text-firm">
                       <IconComp className="size-5" />
                     </span>
                     <span className="font-latin text-[12px] font-bold text-j2-muted">
                       {m.num}
                     </span>
                   </div>
-                  <h2 className="text-[17px] font-bold text-ink transition-colors group-hover:text-[#b44318]">
+                  <h2 className="text-[17px] font-bold text-ink transition-colors group-hover:text-firm">
                     {isAr ? m.titleAr : m.titleEn}
                   </h2>
                   <p className="text-[13px] leading-[1.65] text-j2-muted">
                     {isAr ? m.descAr : m.descEn}
                   </p>
                 </div>
-                <span className="text-[12px] font-bold text-[#b44318]">
-                  {isAr ? "فتح القسم ←" : "Open module →"}
+                <span className="text-[12px] font-bold text-firm">
+                  {isAr ? "ابدأ مع قضايانا ←" : "Start with Qadayana →"}
                 </span>
               </Link>
             );

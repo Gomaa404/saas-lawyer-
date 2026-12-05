@@ -14,7 +14,7 @@ import { GlobeIcon, MoonIcon, SunIcon } from "lucide-react";
 
 /**
  * Shared header & shell for Sign-in, Onboarding, Pricing, Product Tour, and Standalone Access Flows.
- * Strictly preserves Jam3tak's orange/charcoal identity (never reads firm branding).
+ * Strictly preserves Qadayana's unified Legal Emerald identity (never reads firm custom branding).
  */
 export function JourneyShell({
   brandLabel,

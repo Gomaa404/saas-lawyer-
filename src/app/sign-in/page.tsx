@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -27,12 +27,19 @@ type SignInValues = {
 
 type SignInRole = Extract<UserRole, "firm" | "admin">;
 
+const emptySubscribe = () => () => {};
+
 export default function SignInPage() {
   const { state, setRole, toggleLocale } = useAppStore();
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const isAr = state.locale === "ar";
-  const isDark = resolvedTheme === "dark";
+  const isDark = mounted && resolvedTheme === "dark";
 
   const [loadingRole, setLoadingRole] = useState<SignInRole | null>(null);
 
@@ -118,128 +125,118 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="grid min-h-dvh grid-cols-1 bg-canvas lg:grid-cols-2">
-      {/* Brand / Overview Half (no navbar) */}
-      <section className="flex flex-col justify-between gap-[32px] bg-admin-hero px-[56px] py-[44px] max-sm:px-[24px] max-sm:py-[32px]">
-        <Link href="/" className="inline-flex w-fit items-center gap-[10px]">
-          <J2BrandMark tone="admin" size="sm" />
-          <span className="text-[20px] font-bold leading-[28px] text-on-hero">
-            {isAr ? "قضايانا" : "Qadayana"}
-          </span>
-        </Link>
+    <main className="grid min-h-dvh grid-cols-1 bg-surface lg:grid-cols-[1.05fr_1fr]">
+      {/* Architectural Legal Visual Half (full-bleed bespoke photo, zero boxy cards) */}
+      <section className="relative flex min-h-[340px] flex-col justify-between overflow-hidden bg-[#08221e] px-[48px] py-[40px] text-white max-sm:px-[24px] max-sm:py-[28px]">
+        {/* Bespoke Legal Office Photograph */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/auth-showcase.jpg"
+          alt={
+            isAr
+              ? "قاعة مكتب محاماة تنفيذية مطلة على الرياض"
+              : "Executive Riyadh law firm architectural interior"
+          }
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center"
+        />
+        {/* Clean Editorial Emerald Gradient Overlay */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061c18]/92 via-[#07211c]/45 to-[#061c18]/75"
+        />
 
-        <div className="flex flex-col gap-[16px]">
-          <p
-            dir="ltr"
-            className="font-latin text-start text-[12px] font-bold tracking-[0.08em] text-hero-muted"
-          >
-            QADAYANA &nbsp;/&nbsp; WORKSPACE ACCESS
-          </p>
-          <h1 className="text-[48px] font-bold leading-[1.28] text-on-hero max-xl:text-[40px] max-sm:text-[32px]">
-            {isAr ? (
-              <>
-                من أول قضية
-                <br />
-                لآخر جلسة.
-              </>
-            ) : (
-              <>
-                From the first matter
-                <br />
-                to the final hearing.
-              </>
-            )}
-          </h1>
-          <p className="max-w-[460px] text-[16px] leading-[1.65] text-hero-muted">
-            {isAr
-              ? "منصة موحّدة لمكاتب المحاماة وإدارة المنصة. كل مكتب يدير محاميه وموكليه وقضاياه وجلساته في مساحة مستقلة."
-              : "Unified platform for law firms and platform administrators. Every firm manages its lawyers, clients, matters, and hearings in an isolated workspace."}
-          </p>
+        {/* Brand Mark Signature */}
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" className="inline-flex w-fit items-center gap-[10px]">
+            <J2BrandMark tone="admin" size="sm" />
+            <span className="text-[20px] font-bold leading-[28px] text-white">
+              {isAr ? "قضايانا" : "Qadayana"}
+            </span>
+          </Link>
         </div>
 
-        {/* Two System Dashboards Only: Firm & Admin */}
-        <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
-          <div className="rounded-[14px] border border-white/12 bg-white/5 px-[16px] py-[14px]">
-            <div className="mb-[6px] flex items-center gap-[8px] text-[13px] font-bold text-on-hero">
-              <Building2Icon className="size-4 text-admin-soft" />
-              <span>{isAr ? "مكاتب المحاماة" : "Law firms"}</span>
-            </div>
-            <p className="text-[12px] leading-[18px] text-hero-muted">
-              {isAr
-                ? "إدارة القضايا، الجلسات، المستندات، المحامين، والموكلين داخل المكتب."
-                : "Full firm operations for matters, hearings, documents, lawyers, and clients."}
-            </p>
-          </div>
-
-          <div className="rounded-[14px] border border-white/12 bg-white/5 px-[16px] py-[14px]">
-            <div className="mb-[6px] flex items-center gap-[8px] text-[13px] font-bold text-on-hero">
-              <ShieldCheckIcon className="size-4 text-admin-soft" />
-              <span>{isAr ? "إدارة المنصة" : "Platform administration"}</span>
-            </div>
-            <p className="text-[12px] leading-[18px] text-hero-muted">
-              {isAr
-                ? "متابعة المكاتب المشتركة، الباقات، التسعير، وصلاحيات فريق المنصة."
-                : "Oversee subscribed firms, pricing plans, and internal admin access."}
-            </p>
-          </div>
+        {/* Bottom Editorial Statement (Open typography directly on photo, zero boxes) */}
+        <div className="relative z-10 mt-auto flex max-w-[460px] flex-col gap-[12px] pt-[64px]">
+          <p
+            dir="ltr"
+            className="font-latin text-start text-[11px] font-bold tracking-[0.14em] text-[#72dec8]"
+          >
+            QADAYANA &nbsp;·&nbsp; LEGAL WORKSPACE
+          </p>
+          <h1 className="text-[38px] font-bold leading-[1.32] text-white max-xl:text-[32px] max-sm:text-[26px]">
+            {isAr
+              ? "من أول قضية، حتى آخر جلسة."
+              : "From first filing to final judgment."}
+          </h1>
+          <p className="text-[14.5px] leading-[1.7] text-[#cbe5df]/90">
+            {isAr
+              ? "نظام موحّد لمكاتب المحاماة وإدارة المنصة لإدارة القضايا، الجلسات، المستندات، فريق المحامين، والموكلين بدقة."
+              : "Unified platform for law firms and administration covering matters, hearings, documents, lawyers, and client directories."}
+          </p>
         </div>
       </section>
 
-      {/* Clean Centered Form Half */}
-      <section className="flex flex-col items-center justify-center bg-canvas px-[40px] py-[36px] max-sm:px-[16px] max-sm:py-[24px]">
-        <div className="flex w-full max-w-[440px] flex-col gap-[16px] rounded-[20px] border border-line bg-surface p-[32px] shadow-sm max-sm:p-[20px]">
-          <div className="flex items-start justify-between gap-[12px]">
-            <div className="flex flex-col gap-[4px]">
-              <h2 className="text-[28px] font-bold leading-[1.3] text-ink">
-                {isAr ? "تسجيل الدخول" : "Sign in"}
-              </h2>
-              <p className="text-[13px] leading-[20px] text-j2-muted">
-                {isAr
-                  ? "الدخول مخصص لحسابات مكاتب المحاماة وإدارة المنصة فقط."
-                  : "Access is scoped exclusively to law firm owners and platform admins."}
-              </p>
-            </div>
+      {/* Open Editorial Form Half (No outer box, no nested footer rectangle) */}
+      <section className="flex flex-col justify-between bg-surface px-[48px] py-[36px] max-sm:px-[20px] max-sm:py-[24px]">
+        {/* Top Discrete Utilities Directly in Corner */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="text-[13px] font-bold text-j2-muted transition-colors hover:text-ink"
+          >
+            {isAr ? "← العودة للموقع الرئيسي" : "← Back to main site"}
+          </Link>
+          <div className="flex items-center gap-[4px]">
+            <button
+              type="button"
+              aria-label={
+                isDark
+                  ? isAr
+                    ? "التبديل للمظهر الفاتح"
+                    : "Switch to light theme"
+                  : isAr
+                  ? "التبديل للمظهر الداكن"
+                  : "Switch to dark theme"
+              }
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              className="flex size-[34px] cursor-pointer items-center justify-center rounded-full text-j2-muted transition-colors hover:bg-raised hover:text-ink"
+            >
+              {isDark ? (
+                <SunIcon className="size-[17px]" />
+              ) : (
+                <MoonIcon className="size-[17px]" />
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label={
+                isAr ? "Switch language to English" : "تغيير اللغة إلى العربية"
+              }
+              onClick={toggleLocale}
+              className="flex size-[34px] cursor-pointer items-center justify-center rounded-full text-j2-muted transition-colors hover:bg-raised hover:text-ink"
+            >
+              <GlobeIcon className="size-[17px]" />
+            </button>
+          </div>
+        </div>
 
-            <div className="flex shrink-0 items-center gap-[4px]">
-              <button
-                type="button"
-                aria-label={
-                  isDark
-                    ? isAr
-                      ? "التبديل للمظهر الفاتح"
-                      : "Switch to light theme"
-                    : isAr
-                    ? "التبديل للمظهر الداكن"
-                    : "Switch to dark theme"
-                }
-                onClick={() => setTheme(isDark ? "light" : "dark")}
-                className="flex size-[32px] cursor-pointer items-center justify-center rounded-[9px] text-j2-muted transition-colors hover:bg-raised hover:text-ink"
-              >
-                {isDark ? (
-                  <SunIcon className="size-[16px]" />
-                ) : (
-                  <MoonIcon className="size-[16px]" />
-                )}
-              </button>
-              <button
-                type="button"
-                aria-label={
-                  isAr
-                    ? "Switch language to English"
-                    : "تغيير اللغة إلى العربية"
-                }
-                onClick={toggleLocale}
-                className="flex size-[32px] cursor-pointer items-center justify-center rounded-[9px] text-j2-muted transition-colors hover:bg-raised hover:text-ink"
-              >
-                <GlobeIcon className="size-[16px]" />
-              </button>
-            </div>
+        {/* Centered Open Sign-In Form */}
+        <div className="mx-auto my-auto flex w-full max-w-[388px] flex-col gap-[22px] py-[28px]">
+          <div className="flex flex-col gap-[6px]">
+            <h2 className="text-[30px] font-bold leading-[1.3] tracking-tight text-ink">
+              {isAr ? "تسجيل الدخول" : "Sign in"}
+            </h2>
+            <p className="text-[14px] leading-[21px] text-j2-muted">
+              {isAr
+                ? "مخصص لحسابات مكاتب المحاماة وإدارة المنصة فقط."
+                : "Exclusively for law firm owners and platform admins."}
+            </p>
           </div>
 
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-[13px]"
+            className="flex flex-col gap-[16px]"
           >
             <J2FormField
               id="signin-email"
@@ -252,6 +249,7 @@ export default function SignInPage() {
                 dir="ltr"
                 placeholder="owner@example.com"
                 hasError={Boolean(errors.email)}
+                className="h-[44px] rounded-[10px] bg-canvas/60"
                 {...register("email")}
               />
             </J2FormField>
@@ -267,16 +265,17 @@ export default function SignInPage() {
                 dir="ltr"
                 placeholder="••••••••••"
                 hasError={Boolean(errors.password)}
+                className="h-[44px] rounded-[10px] bg-canvas/60"
                 {...register("password")}
               />
             </J2FormField>
 
-            <div className="flex flex-wrap items-center justify-between gap-[8px] pt-1">
+            <div className="flex items-center justify-between gap-[10px] pt-1">
               <J2Button
                 type="submit"
                 j2Variant="firm"
                 disabled={isSubmitting}
-                className="min-w-[140px]"
+                className="h-[44px] flex-1 justify-center rounded-[10px]"
               >
                 {isSubmitting
                   ? isAr
@@ -289,63 +288,56 @@ export default function SignInPage() {
 
               <Link
                 href="/recovery"
-                className="text-[13px] font-bold text-j2-muted transition-colors hover:text-ink"
+                className="shrink-0 text-[13px] font-bold text-j2-muted transition-colors hover:text-ink"
               >
                 {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
               </Link>
             </div>
           </form>
 
-          <div className="border-t border-line pt-[14px]">
-            <p className="mb-[8px] text-[13px] font-bold text-ink">
-              {isAr
-                ? "دخول تجريبي سريع (مكاتب وإدارة فقط)"
-                : "Quick demo sign-in (Firm & Admin only)"}
-            </p>
-            <div className="grid grid-cols-2 gap-[10px]">
-              <J2Button
-                type="button"
-                j2Variant="firm"
-                className="justify-center"
-                onClick={() =>
-                  enterWorkspaceLoading("firm", "owner@example.com")
-                }
-              >
-                {isAr ? "دخول المكتب" : "Law Firm"}
-              </J2Button>
-              <J2Button
-                type="button"
-                j2Variant="admin"
-                className="justify-center"
-                onClick={() =>
-                  enterWorkspaceLoading("admin", "admin@example.com")
-                }
-              >
-                {isAr ? "دخول الإدارة" : "Platform Admin"}
-              </J2Button>
-            </div>
+          {/* Clean Hairline Divider + Direct Demo Role Entry (Firm & Admin Only) */}
+          <div className="flex items-center gap-[12px]">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[12px] font-bold text-j2-muted">
+              {isAr ? "أو دخول تجريبي مباشر" : "Or instant demo entry"}
+            </span>
+            <span className="h-px flex-1 bg-line" />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-[8px] rounded-[12px] bg-raised px-[14px] py-[10px] text-[12px]">
-            <span className="text-j2-muted">
-              {isAr ? "ليس لديك مكتب بعد؟" : "New law firm?"}
-            </span>
-            <div className="flex items-center gap-[12px]">
-              <Link
-                href="/setup/account"
-                className="font-bold text-identity-accent hover:underline"
-              >
-                {isAr ? "أنشئ مكتبك" : "Create firm"}
-              </Link>
-              <span className="text-line">·</span>
-              <Link
-                href="/"
-                className="font-bold text-j2-muted hover:text-ink"
-              >
-                {isAr ? "الموقع الرئيسي" : "Main site"}
-              </Link>
-            </div>
+          <div className="grid grid-cols-2 gap-[10px]">
+            <button
+              type="button"
+              onClick={() =>
+                enterWorkspaceLoading("firm", "owner@example.com")
+              }
+              className="flex h-[44px] cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border border-identity-accent/35 bg-identity-tint/55 text-[13px] font-bold text-identity-accent transition-colors hover:bg-identity-accent hover:text-identity-on-accent"
+            >
+              <Building2Icon className="size-4" />
+              <span>{isAr ? "دخول المكتب" : "Law Firm"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                enterWorkspaceLoading("admin", "admin@example.com")
+              }
+              className="flex h-[44px] cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border border-admin/35 bg-admin-soft/60 text-[13px] font-bold text-admin transition-colors hover:bg-admin hover:text-on-admin"
+            >
+              <ShieldCheckIcon className="size-4" />
+              <span>{isAr ? "دخول الإدارة" : "Platform Admin"}</span>
+            </button>
           </div>
+        </div>
+
+        {/* Clean Plain Text Footer Links */}
+        <div className="flex flex-wrap items-center justify-center gap-[10px] border-t border-line/70 pt-[16px] text-[13px] text-j2-muted">
+          <span>{isAr ? "ليس لديك مكتب محاماة بعد؟" : "New to Qadayana?"}</span>
+          <Link
+            href="/setup/account"
+            className="font-bold text-identity-accent hover:underline"
+          >
+            {isAr ? "أنشئ مكتبك الآن" : "Create your firm"}
+          </Link>
         </div>
       </section>
     </main>

@@ -31,11 +31,11 @@
   --j2-identity-hero: #0f3d37;
   --j2-identity-tint: #e2f5f1;
 
-  /* Platform Admin & Marketing Accent (Warm Terracotta Copper) */
-  --j2-admin: #b44318;
+  /* Platform Admin & Marketing Accent (Unified Legal Emerald) */
+  --j2-admin: #0e6b5e;
   --j2-on-admin: #ffffff;
-  --j2-admin-soft: #fff0e6;
-  --j2-admin-hero: #18161a;
+  --j2-admin-soft: #e2f5f1;
+  --j2-admin-hero: #0f3d37;
 
   /* Hero Shared Text Tokens */
   --j2-hero-muted: #d6ebe7;
@@ -47,13 +47,13 @@
   --j2-critical: #b4233c;
   --j2-critical-soft: #fff0f3;
 
-  /* Marketing Warm Editorial Palette */
-  --j2-marketing-cream: #fbf8f4;
+  /* Marketing Legal Emerald Editorial Palette */
+  --j2-marketing-cream: #f4f8f7;
   --j2-marketing-white: #ffffff;
-  --j2-marketing-charcoal: #141316;
-  --j2-marketing-rust: #b44318;
-  --j2-marketing-peach: #ffdccb;
-  --j2-marketing-muted: #655d58;
+  --j2-marketing-charcoal: #0b2b27;
+  --j2-marketing-rust: #0e6b5e;
+  --j2-marketing-peach: #d4f1ea;
+  --j2-marketing-muted: #4b5e5a;
 
   /* Shadcn/UI Semantic Bindings */
   --background: var(--j2-canvas);
@@ -104,10 +104,10 @@
   --j2-identity-hero: #0d2f2b;
   --j2-identity-tint: #133934;
 
-  --j2-admin: #ffac87;
-  --j2-on-admin: #2d201d;
-  --j2-admin-soft: #3f2419;
-  --j2-admin-hero: #231816;
+  --j2-admin: #72dec8;
+  --j2-on-admin: #0d2b27;
+  --j2-admin-soft: #133934;
+  --j2-admin-hero: #0d2f2b;
 
   --j2-hero-muted: #d3e7e5;
   --j2-on-hero: #ffffff;
@@ -117,12 +117,12 @@
   --j2-critical: #ffa2aa;
   --j2-critical-soft: #3c1820;
 
-  --j2-marketing-cream: #151211;
-  --j2-marketing-white: #1f1917;
-  --j2-marketing-charcoal: #120e0d;
-  --j2-marketing-rust: #ffac87;
-  --j2-marketing-peach: #3b241b;
-  --j2-marketing-muted: #c9b9b2;
+  --j2-marketing-cream: #10161f;
+  --j2-marketing-white: #1b232e;
+  --j2-marketing-charcoal: #0b2320;
+  --j2-marketing-rust: #72dec8;
+  --j2-marketing-peach: #133934;
+  --j2-marketing-muted: #b7c5d7;
 
   --background: var(--j2-canvas);
   --foreground: var(--j2-ink);
@@ -412,6 +412,21 @@
   transform-origin: left center;
 }
 
+@keyframes j2-scroll-glide {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
+.j2-scroll-glide {
+  animation: j2-scroll-glide 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
 @keyframes j2-reveal-up {
   from {
     opacity: 0;
@@ -425,6 +440,72 @@
 
 .j2-fade-up {
   animation: j2-reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Multi-directional office screens marquee tracks */
+@keyframes j2-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes j2-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes j2-marquee-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes j2-marquee-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.j2-marquee-left {
+  animation: j2-marquee-left 36s linear infinite;
+}
+
+.j2-marquee-right {
+  animation: j2-marquee-right 38s linear infinite;
+}
+
+.j2-marquee-up {
+  animation: j2-marquee-up 30s linear infinite;
+}
+
+.j2-marquee-down {
+  animation: j2-marquee-down 32s linear infinite;
+}
+
+@keyframes j2-loader-beam {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.j2-loader-beam {
+  animation: j2-loader-beam 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Reduced motion safeguard per Figma handoff spec (60:5278) */

@@ -9,7 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
+} from "lucide-react";
 
 export const DEFAULT_PAGE_SIZE_OPTIONS = [5, 10, 15] as const;
 
@@ -77,9 +82,27 @@ export function J2TablePagination({
         <div className="flex items-center gap-[3px]">
           <button
             type="button"
+            data-testid="pagination-prev-2"
+            disabled={safePageIndex <= 0}
+            onClick={() => onPageIndexChange(Math.max(0, safePageIndex - 2))}
+            aria-label={isAr ? "الرجوع صفحتين" : "Back 2 pages"}
+            title={isAr ? "الرجوع صفحتين" : "Back 2 pages"}
+            className="flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-line bg-surface text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isAr ? (
+              <ChevronsRightIcon className="size-4" />
+            ) : (
+              <ChevronsLeftIcon className="size-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="pagination-prev-1"
             disabled={safePageIndex <= 0}
             onClick={() => onPageIndexChange(Math.max(0, safePageIndex - 1))}
             aria-label={isAr ? "الصفحة السابقة" : "Previous page"}
+            title={isAr ? "الصفحة السابقة" : "Previous page"}
             className="flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-line bg-surface text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isAr ? (
@@ -121,17 +144,37 @@ export function J2TablePagination({
 
           <button
             type="button"
+            data-testid="pagination-next-1"
             disabled={safePageIndex >= pageCount - 1}
             onClick={() =>
               onPageIndexChange(Math.min(pageCount - 1, safePageIndex + 1))
             }
             aria-label={isAr ? "الصفحة التالية" : "Next page"}
+            title={isAr ? "الصفحة التالية" : "Next page"}
             className="flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-line bg-surface text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isAr ? (
               <ChevronLeftIcon className="size-4" />
             ) : (
               <ChevronRightIcon className="size-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-testid="pagination-next-2"
+            disabled={safePageIndex >= pageCount - 1}
+            onClick={() =>
+              onPageIndexChange(Math.min(pageCount - 1, safePageIndex + 2))
+            }
+            aria-label={isAr ? "التقدم صفحتين" : "Forward 2 pages"}
+            title={isAr ? "التقدم صفحتين" : "Forward 2 pages"}
+            className="flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-line bg-surface text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isAr ? (
+              <ChevronsLeftIcon className="size-4" />
+            ) : (
+              <ChevronsRightIcon className="size-4" />
             )}
           </button>
         </div>

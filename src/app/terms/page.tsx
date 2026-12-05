@@ -47,15 +47,17 @@ export default function TermsOfServicePage() {
 
   return (
     <PublicSiteShell activeNav="terms">
-      <section className="w-full bg-[#141316] px-[80px] py-[48px] text-[#fff9f4] max-xl:px-[32px] max-sm:px-[16px]">
+      <section className="w-full bg-gradient-to-b from-[#0b2925] to-[#0f3d37] px-[80px] pb-[48px] pt-[128px] text-white max-xl:px-[32px] max-sm:px-[16px]">
         <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-[10px]">
-          <span className="font-latin text-[12px] font-bold text-[#ff9e70]">
+          <span className="font-latin text-[12px] font-bold text-[#72dec8]">
             TERMS OF SERVICE · QADAYANA 2026
           </span>
           <h1 className="text-[36px] font-bold max-sm:text-[26px]">
-            {isAr ? "الشروط والأحكام" : "Terms & Conditions"}
+            {isAr
+              ? "اتفاقية الاستخدام والشروط والأحكام"
+              : "Terms of Use & Service Agreement"}
           </h1>
-          <p className="text-[14px] text-[#c9bfba]">
+          <p className="text-[14px] text-[#cbe5df]">
             {isAr
               ? "الشروط المنظمة لاشتراك واستخدام منصة قضايانا لإدارة مكاتب المحاماة."
               : "Governing terms for subscribing and operating law firms on Qadayana."}
@@ -79,11 +81,23 @@ export default function TermsOfServicePage() {
         ))}
 
         <div className="flex flex-wrap items-center justify-between gap-[12px] pt-[8px]">
-          <Link href="/privacy">
-            <J2Button type="button">
-              {isAr ? "عرض سياسة الخصوصية" : "View Privacy Policy"}
-            </J2Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-[8px]">
+            <Link href="/privacy">
+              <J2Button type="button">
+                {isAr ? "سياسة الخصوصية" : "Privacy Policy"}
+              </J2Button>
+            </Link>
+            <Link href="/help">
+              <J2Button type="button">
+                {isAr ? "مركز المساعدة" : "Help Center"}
+              </J2Button>
+            </Link>
+            <Link href="/complaints">
+              <J2Button type="button">
+                {isAr ? "منصة الشكاوى" : "Complaints"}
+              </J2Button>
+            </Link>
+          </div>
           <Link href="/pricing">
             <J2Button type="button" j2Variant="admin">
               {isAr ? "استعراض الباقات" : "Explore pricing"}

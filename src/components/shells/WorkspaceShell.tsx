@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -38,7 +38,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  ActivityIcon,
   ArrowLeftRightIcon,
+  BarChart3Icon,
   BriefcaseIcon,
   Building2Icon,
   CalendarClockIcon,
@@ -47,8 +49,10 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CreditCardIcon,
+  FileSpreadsheetIcon,
   FileTextIcon,
   GlobeIcon,
+  HeadphonesIcon,
   HomeIcon,
   LayoutGridIcon,
   LogOutIcon,
@@ -56,7 +60,9 @@ import {
   MoonIcon,
   PaletteIcon,
   PieChartIcon,
+  ReceiptTextIcon,
   ScaleIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   SunIcon,
   TagIcon,
@@ -73,6 +79,8 @@ interface NavItem {
   labelAr: string;
   labelEn: string;
   icon: React.ComponentType<{ className?: string }>;
+  sectionAr?: string;
+  sectionEn?: string;
 }
 
 const FIRM_NAV_ITEMS: NavItem[] = [
@@ -82,6 +90,8 @@ const FIRM_NAV_ITEMS: NavItem[] = [
     labelAr: "الرئيسية",
     labelEn: "Home",
     icon: HomeIcon,
+    sectionAr: "نظرة عامة",
+    sectionEn: "Overview",
   },
   {
     id: "matters",
@@ -89,6 +99,8 @@ const FIRM_NAV_ITEMS: NavItem[] = [
     labelAr: "القضايا",
     labelEn: "Matters",
     icon: BriefcaseIcon,
+    sectionAr: "العمل القانوني",
+    sectionEn: "Legal operations",
   },
   {
     id: "hearings",
@@ -117,6 +129,8 @@ const FIRM_NAV_ITEMS: NavItem[] = [
     labelAr: "المحامون",
     labelEn: "Lawyers",
     icon: ScaleIcon,
+    sectionAr: "الفريق والصلاحيات",
+    sectionEn: "Team & roles",
   },
   {
     id: "staff",
@@ -133,25 +147,55 @@ const FIRM_NAV_ITEMS: NavItem[] = [
     icon: UserCheckIcon,
   },
   {
-    id: "analytics",
-    href: "/firm/analytics",
-    labelAr: "الإحصائيات",
-    labelEn: "Analytics",
-    icon: PieChartIcon,
-  },
-  {
-    id: "billing",
-    href: "/firm/billing",
-    labelAr: "الاشتراك والفوترة",
-    labelEn: "Billing",
-    icon: CreditCardIcon,
-  },
-  {
     id: "permissions",
     href: "/firm/permissions",
     labelAr: "الأدوار والصلاحيات",
     labelEn: "Permissions",
     icon: ShieldCheckIcon,
+  },
+  {
+    id: "lawyer-space",
+    href: "/lawyer",
+    labelAr: "صفحة المحامي",
+    labelEn: "Lawyer space",
+    icon: ScaleIcon,
+  },
+  {
+    id: "analytics",
+    href: "/firm/analytics",
+    labelAr: "التقارير والتحليلات",
+    labelEn: "Analytics",
+    icon: PieChartIcon,
+    sectionAr: "المالية والرقابة",
+    sectionEn: "Finance & governance",
+  },
+  {
+    id: "invoices",
+    href: "/firm/invoices",
+    labelAr: "الفواتير والتحصيل",
+    labelEn: "Invoices",
+    icon: ReceiptTextIcon,
+  },
+  {
+    id: "billing",
+    href: "/firm/billing",
+    labelAr: "الاشتراك والباقة",
+    labelEn: "Subscription",
+    icon: CreditCardIcon,
+  },
+  {
+    id: "tickets",
+    href: "/firm/tickets",
+    labelAr: "تذاكر الدعم",
+    labelEn: "Support queue",
+    icon: HeadphonesIcon,
+  },
+  {
+    id: "audit",
+    href: "/firm/audit",
+    labelAr: "سجل النشاط والرقابة",
+    labelEn: "Audit log",
+    icon: ActivityIcon,
   },
   {
     id: "branding",
@@ -161,11 +205,11 @@ const FIRM_NAV_ITEMS: NavItem[] = [
     icon: PaletteIcon,
   },
   {
-    id: "lawyer-space",
-    href: "/lawyer",
-    labelAr: "صفحة المحامي",
-    labelEn: "Lawyer space",
-    icon: ScaleIcon,
+    id: "settings",
+    href: "/firm/settings",
+    labelAr: "إعدادات المكتب",
+    labelEn: "Settings",
+    icon: SettingsIcon,
   },
 ];
 
@@ -176,6 +220,8 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     labelAr: "الرئيسية",
     labelEn: "Home",
     icon: HomeIcon,
+    sectionAr: "نظرة عامة",
+    sectionEn: "Overview",
   },
   {
     id: "admin-firms",
@@ -183,6 +229,8 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     labelAr: "مكاتب المحاماة",
     labelEn: "Law firms",
     icon: Building2Icon,
+    sectionAr: "المكاتب والاشتراكات",
+    sectionEn: "Firms & plans",
   },
   {
     id: "admin-plans",
@@ -192,6 +240,29 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: TagIcon,
   },
   {
+    id: "admin-subscriptions",
+    href: "/admin?tab=subscriptions",
+    labelAr: "الاشتراكات والطلبات",
+    labelEn: "Subscriptions",
+    icon: FileSpreadsheetIcon,
+  },
+  {
+    id: "admin-billing",
+    href: "/admin?tab=billing",
+    labelAr: "الفواتير والتحصيل",
+    labelEn: "Billing & revenue",
+    icon: CreditCardIcon,
+  },
+  {
+    id: "admin-members",
+    href: "/admin/members",
+    labelAr: "الموظفون وأعضاء المنصة",
+    labelEn: "Staff & platform team",
+    icon: UsersIcon,
+    sectionAr: "الفريق والصلاحيات",
+    sectionEn: "Team & permissions",
+  },
+  {
     id: "admin-permissions",
     href: "/admin/permissions",
     labelAr: "صلاحيات المنصة",
@@ -199,11 +270,34 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: ShieldCheckIcon,
   },
   {
-    id: "admin-members",
-    href: "/admin/members",
-    labelAr: "أعضاء المنصة",
-    labelEn: "Platform team",
-    icon: UsersIcon,
+    id: "admin-analytics",
+    href: "/admin?tab=analytics",
+    labelAr: "التقارير والتحليلات",
+    labelEn: "Analytics",
+    icon: BarChart3Icon,
+    sectionAr: "المتابعة والإعدادات",
+    sectionEn: "Operations & settings",
+  },
+  {
+    id: "admin-tickets",
+    href: "/admin?tab=tickets",
+    labelAr: "تذاكر الدعم",
+    labelEn: "Support queue",
+    icon: HeadphonesIcon,
+  },
+  {
+    id: "admin-audit",
+    href: "/admin?tab=audit",
+    labelAr: "سجل النشاط والرقابة",
+    labelEn: "Audit log",
+    icon: ActivityIcon,
+  },
+  {
+    id: "admin-settings",
+    href: "/admin?tab=settings",
+    labelAr: "إعدادات المنصة",
+    labelEn: "Settings",
+    icon: SettingsIcon,
   },
 ];
 
@@ -245,6 +339,8 @@ const LAWYER_NAV_ITEMS: NavItem[] = [
   },
 ];
 
+const emptySubscribe = () => () => {};
+
 export function WorkspaceShell({
   mode,
   useFirmBrandTitle = false,
@@ -261,6 +357,7 @@ export function WorkspaceShell({
   const { resolvedTheme, setTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
+  const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const sidebarExpanded = state.sidebarOpen;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -282,7 +379,7 @@ export function WorkspaceShell({
   const isAr = state.locale === "ar";
   const isAdmin = mode === "admin";
   const isLawyer = mode === "lawyer";
-  const isDark = resolvedTheme === "dark";
+  const isDark = isMounted && resolvedTheme === "dark";
   const navItems = isAdmin
     ? ADMIN_NAV_ITEMS
     : isLawyer
@@ -383,6 +480,8 @@ export function WorkspaceShell({
   const triggerScaleTransition = ({
     href,
     role,
+    replace = false,
+    hardNavigate = false,
     tone,
     title,
     subtitle,
@@ -390,6 +489,8 @@ export function WorkspaceShell({
   }: {
     href: string;
     role?: UserRole;
+    replace?: boolean;
+    hardNavigate?: boolean;
     tone: "firm" | "admin";
     title: string;
     subtitle: string;
@@ -401,17 +502,30 @@ export function WorkspaceShell({
     setTransitionState({ tone, title, subtitle });
     if (navTimerRef.current) clearTimeout(navTimerRef.current);
     navTimerRef.current = setTimeout(() => {
-      router.push(href);
+      if (hardNavigate && typeof window !== "undefined") {
+        window.location.replace(href);
+        return;
+      }
+      if (replace) {
+        router.replace(href);
+      } else {
+        router.push(href);
+      }
       setTimeout(() => setTransitionState(null), 200);
     }, delayMs);
   };
 
   const renderNavList = (expanded: boolean, onNavigate?: () => void) => (
-    <div className="flex flex-col gap-[4px]">
-      {navItems.map((item) => {
+    <div className="flex flex-col gap-[3px]">
+      {navItems.map((item, idx) => {
         const active = isItemActive(item);
         const label = isAr ? item.labelAr : item.labelEn;
         const IconComp = item.icon;
+        const sectionLabel = item.sectionAr
+          ? isAr
+            ? item.sectionAr
+            : item.sectionEn
+          : null;
 
         const linkEl = (
           <Link
@@ -422,18 +536,18 @@ export function WorkspaceShell({
             aria-label={label}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex min-h-[42px] items-center rounded-[12px] py-[8px] text-[14px] font-semibold leading-[20px] transition-all",
-              expanded ? "gap-[10px] px-[12px]" : "justify-center px-0",
+              "group flex min-h-[38px] items-center rounded-[10px] py-[7px] text-[13.5px] font-semibold leading-[19px] transition-all",
+              expanded ? "gap-[10px] px-[11px]" : "justify-center px-0",
               active
                 ? isAdmin
-                  ? "bg-admin-soft text-admin ring-1 ring-admin/20"
-                  : "bg-identity-tint text-identity-accent ring-1 ring-identity-accent/20"
-                : "text-ink hover:bg-raised"
+                  ? "bg-admin-soft text-admin"
+                  : "bg-identity-tint text-identity-accent"
+                : "text-ink/85 hover:bg-raised hover:text-ink"
             )}
           >
             <span
               className={cn(
-                "flex size-[20px] shrink-0 items-center justify-center transition-colors",
+                "flex size-[18px] shrink-0 items-center justify-center transition-colors",
                 active
                   ? isAdmin
                     ? "text-admin"
@@ -441,24 +555,51 @@ export function WorkspaceShell({
                   : "text-j2-muted group-hover:text-ink"
               )}
             >
-              <IconComp className="size-[18px]" />
+              <IconComp className="size-[17px]" />
             </span>
             {expanded && <span className="truncate">{label}</span>}
           </Link>
         );
 
-        if (!expanded) {
-          return (
-            <Tooltip key={item.id}>
-              <TooltipTrigger render={linkEl} />
-              <TooltipContent side={isAr ? "left" : "right"}>
-                {label}
-              </TooltipContent>
-            </Tooltip>
-          );
+        const wrappedLink = !expanded ? (
+          <Tooltip key={item.id}>
+            <TooltipTrigger render={linkEl} />
+            <TooltipContent side={isAr ? "left" : "right"}>
+              {label}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          linkEl
+        );
+
+        if (!sectionLabel) {
+          return wrappedLink;
         }
 
-        return linkEl;
+        return (
+          <React.Fragment key={item.id}>
+            {idx > 0 && (
+              <div
+                className={cn(
+                  "my-[5px] border-t border-line/70",
+                  expanded ? "pt-[8px]" : "pt-[4px]"
+                )}
+              >
+                {expanded && (
+                  <p className="px-[11px] pb-[4px] text-[10.5px] font-bold tracking-[0.03em] text-j2-muted">
+                    {sectionLabel}
+                  </p>
+                )}
+              </div>
+            )}
+            {idx === 0 && expanded && (
+              <p className="px-[11px] pb-[3px] pt-[2px] text-[10.5px] font-bold tracking-[0.03em] text-j2-muted">
+                {sectionLabel}
+              </p>
+            )}
+            {wrappedLink}
+          </React.Fragment>
+        );
       })}
     </div>
   );
@@ -857,8 +998,8 @@ export function WorkspaceShell({
             </AlertDialogTitle>
             <AlertDialogDescription className="text-[13px] leading-[20px] text-j2-muted">
               {isAr
-                ? `سيتم إنهاء جلستك الحالية في «${accountInfo.workspace}» والعودة لصفحة الدخول الآمن، مع الاحتفاظ بمسوداتك المحفوظة.`
-                : `Your active session in “${accountInfo.workspace}” will end safely and return you to shared sign-in.`}
+                ? `سيتم إنهاء جلستك الحالية في «${accountInfo.workspace}» والعودة لصفحة تسجيل الدخول، مع الاحتفاظ بمسوداتك المحفوظة.`
+                : `Your active session in “${accountInfo.workspace}” will end safely and return you to sign-in.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -867,18 +1008,21 @@ export function WorkspaceShell({
               {isAr ? "البقاء في الجلسة" : "Stay signed in"}
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() =>
+              onClick={() => {
+                setRole(isAdmin ? "admin" : "firm", "");
                 triggerScaleTransition({
                   href: "/sign-in",
+                  hardNavigate: true,
+                  delayMs: 450,
                   tone: isAdmin ? "admin" : "firm",
                   title: isAr
                     ? "جاري تسجيل الخروج بأمان"
                     : "Signing out safely",
                   subtitle: isAr
-                    ? "يتم إغلاق الجلسة وحفظ التغييرات قبل المغادرة..."
+                    ? "يتم إغلاق الجلسة والعودة إلى صفحة تسجيل الدخول..."
                     : "Securing session state and returning to sign-in...",
-                })
-              }
+                });
+              }}
               className="h-[42px] w-full rounded-[12px] bg-critical font-bold text-white hover:opacity-90"
             >
               {isAr ? "نعم، تسجيل الخروج" : "Yes, sign out"}
@@ -1041,10 +1185,12 @@ export function WorkspaceShell({
 
         <main
           data-testid="workspace-main-scroll"
-          className="flex min-h-0 min-w-0 flex-1 flex-col gap-[12px] overflow-y-auto overscroll-contain ps-[28px] pe-[28px] py-[16px] max-md:px-[20px] max-sm:px-[16px]"
+          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain ps-[28px] pe-[28px] py-[16px] max-md:px-[20px] max-sm:px-[16px]"
         >
-          <WorkspaceBreadcrumbs mode={mode} isAr={isAr} />
-          {children}
+          <div className="flex shrink-0 flex-col gap-[12px]">
+            <WorkspaceBreadcrumbs mode={mode} isAr={isAr} />
+            {children}
+          </div>
         </main>
       </div>
     </div>

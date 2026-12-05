@@ -120,6 +120,24 @@ const DEFAULT_STATE: AppState = {
   activeLawyerId: "L-006",
 };
 
+const LEGACY_THREE_SEED_IDS = {
+  hearings: new Set(["H-103", "H-104", "H-105"]),
+  documents: new Set(["D-062", "D-058", "D-052"]),
+  clients: new Set(["CL-014", "CL-015", "CL-016"]),
+  staff: new Set(["ST-011", "ST-010", "ST-009"]),
+};
+
+function hasUntouchedLegacySeed<T extends { id: string }>(
+  items: T[] | undefined,
+  legacyIds: Set<string>
+): boolean {
+  return (
+    Array.isArray(items) &&
+    items.length === legacyIds.size &&
+    items.every((item) => legacyIds.has(item.id))
+  );
+}
+
 const STORAGE_KEY = "jam3tak_v03_state";
 
 interface StoreContextValue {
@@ -206,6 +224,18 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
             ...parsed,
             activeRole: normalizedRole,
             ...(normalizedClients ? { clients: normalizedClients } : {}),
+            ...(hasUntouchedLegacySeed(parsed.hearings, LEGACY_THREE_SEED_IDS.hearings)
+              ? { hearings: INITIAL_HEARINGS }
+              : {}),
+            ...(hasUntouchedLegacySeed(parsed.documents, LEGACY_THREE_SEED_IDS.documents)
+              ? { documents: INITIAL_DOCUMENTS }
+              : {}),
+            ...(hasUntouchedLegacySeed(parsed.clients, LEGACY_THREE_SEED_IDS.clients)
+              ? { clients: INITIAL_CLIENTS }
+              : {}),
+            ...(hasUntouchedLegacySeed(parsed.staff, LEGACY_THREE_SEED_IDS.staff)
+              ? { staff: INITIAL_STAFF }
+              : {}),
           }));
         }
       } catch {
