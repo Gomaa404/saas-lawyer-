@@ -1,0 +1,438 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ==========================================================================
+   Qadayana 02 (قضايانا) — Design System Semantic Tokens
+   Extracted & refined for rich editorial harmony + crisp SaaS contrast
+   ========================================================================== */
+
+:root {
+  /* Core App Surface & Ink Tokens (Light) */
+  --j2-canvas: #f6f7f9;
+  --j2-surface: #ffffff;
+  --j2-raised: #f8f9fb;
+  --j2-line: #e2e6ee;
+  --j2-ink: #161b26;
+  --j2-muted: #525e72;
+  --j2-neutral: #eef1f6;
+
+  /* Firm Role Accent (Refined Executive Legal Emerald) */
+  --j2-firm: #0e6b5e;
+  --j2-on-firm: #ffffff;
+  --j2-firm-soft: #e2f5f1;
+  --j2-firm-hero: #0f3d37;
+
+  /* Firm Scoped Identity (isolated to /firm & /lawyer; defaults to Legal Emerald) */
+  --j2-identity-accent: #0e6b5e;
+  --j2-identity-on-accent: #ffffff;
+  --j2-identity-hero: #0f3d37;
+  --j2-identity-tint: #e2f5f1;
+
+  /* Platform Admin & Marketing Accent (Warm Terracotta Copper) */
+  --j2-admin: #b44318;
+  --j2-on-admin: #ffffff;
+  --j2-admin-soft: #fff0e6;
+  --j2-admin-hero: #18161a;
+
+  /* Hero Shared Text Tokens */
+  --j2-hero-muted: #d6ebe7;
+  --j2-on-hero: #ffffff;
+
+  /* Feedback States */
+  --j2-success: #0f6e4a;
+  --j2-success-soft: #e0f5ea;
+  --j2-critical: #b4233c;
+  --j2-critical-soft: #fff0f3;
+
+  /* Marketing Warm Editorial Palette */
+  --j2-marketing-cream: #fbf8f4;
+  --j2-marketing-white: #ffffff;
+  --j2-marketing-charcoal: #141316;
+  --j2-marketing-rust: #b44318;
+  --j2-marketing-peach: #ffdccb;
+  --j2-marketing-muted: #655d58;
+
+  /* Shadcn/UI Semantic Bindings */
+  --background: var(--j2-canvas);
+  --foreground: var(--j2-ink);
+  --card: var(--j2-surface);
+  --card-foreground: var(--j2-ink);
+  --popover: var(--j2-surface);
+  --popover-foreground: var(--j2-ink);
+  --primary: var(--j2-firm);
+  --primary-foreground: var(--j2-on-firm);
+  --secondary: var(--j2-raised);
+  --secondary-foreground: var(--j2-ink);
+  --muted: var(--j2-neutral);
+  --muted-foreground: var(--j2-muted);
+  --accent: var(--j2-firm-soft);
+  --accent-foreground: var(--j2-firm);
+  --destructive: var(--j2-critical);
+  --border: var(--j2-line);
+  --input: var(--j2-line);
+  --ring: var(--j2-firm);
+  --radius: 0.75rem;
+  --sidebar: var(--j2-surface);
+  --sidebar-foreground: var(--j2-ink);
+  --sidebar-primary: var(--j2-firm);
+  --sidebar-primary-foreground: var(--j2-on-firm);
+  --sidebar-accent: var(--j2-firm-soft);
+  --sidebar-accent-foreground: var(--j2-firm);
+  --sidebar-border: var(--j2-line);
+  --sidebar-ring: var(--j2-firm);
+}
+
+.dark {
+  --j2-canvas: #10161f;
+  --j2-surface: #1b232e;
+  --j2-raised: #222b38;
+  --j2-line: #34435a;
+  --j2-ink: #f4f7fc;
+  --j2-muted: #b7c5d7;
+  --j2-neutral: #263142;
+
+  --j2-firm: #72dec8;
+  --j2-on-firm: #0d2b27;
+  --j2-firm-soft: #133934;
+  --j2-firm-hero: #0d2f2b;
+
+  --j2-identity-accent: #72dec8;
+  --j2-identity-on-accent: #0d2b27;
+  --j2-identity-hero: #0d2f2b;
+  --j2-identity-tint: #133934;
+
+  --j2-admin: #ffac87;
+  --j2-on-admin: #2d201d;
+  --j2-admin-soft: #3f2419;
+  --j2-admin-hero: #231816;
+
+  --j2-hero-muted: #d3e7e5;
+  --j2-on-hero: #ffffff;
+
+  --j2-success: #82e0ae;
+  --j2-success-soft: #133524;
+  --j2-critical: #ffa2aa;
+  --j2-critical-soft: #3c1820;
+
+  --j2-marketing-cream: #151211;
+  --j2-marketing-white: #1f1917;
+  --j2-marketing-charcoal: #120e0d;
+  --j2-marketing-rust: #ffac87;
+  --j2-marketing-peach: #3b241b;
+  --j2-marketing-muted: #c9b9b2;
+
+  --background: var(--j2-canvas);
+  --foreground: var(--j2-ink);
+  --card: var(--j2-surface);
+  --card-foreground: var(--j2-ink);
+  --popover: var(--j2-surface);
+  --popover-foreground: var(--j2-ink);
+  --primary: var(--j2-firm);
+  --primary-foreground: var(--j2-on-firm);
+  --secondary: var(--j2-raised);
+  --secondary-foreground: var(--j2-ink);
+  --muted: var(--j2-neutral);
+  --muted-foreground: var(--j2-muted);
+  --accent: var(--j2-firm-soft);
+  --accent-foreground: var(--j2-firm);
+  --destructive: var(--j2-critical);
+  --border: var(--j2-line);
+  --input: var(--j2-line);
+  --ring: var(--j2-firm);
+  --sidebar: var(--j2-surface);
+  --sidebar-foreground: var(--j2-ink);
+  --sidebar-primary: var(--j2-firm);
+  --sidebar-primary-foreground: var(--j2-on-firm);
+  --sidebar-accent: var(--j2-firm-soft);
+  --sidebar-accent-foreground: var(--j2-firm);
+  --sidebar-border: var(--j2-line);
+  --sidebar-ring: var(--j2-firm);
+}
+
+/* Scoped Custom Firm Identity (Indigo) — applies ONLY inside /firm & /lawyer */
+[data-firm-theme="indigo"] {
+  --j2-identity-accent: #312e81;
+  --j2-identity-on-accent: #ffffff;
+  --j2-identity-hero: #182534;
+  --j2-identity-tint: #e0e7ff;
+  --j2-firm: #312e81;
+  --j2-on-firm: #ffffff;
+  --j2-firm-soft: #e0e7ff;
+  --j2-firm-hero: #182534;
+}
+
+.dark [data-firm-theme="indigo"] {
+  --j2-identity-accent: #a5b4fc;
+  --j2-identity-on-accent: #182534;
+  --j2-identity-hero: #111927;
+  --j2-identity-tint: #232859;
+  --j2-firm: #a5b4fc;
+  --j2-on-firm: #182534;
+  --j2-firm-soft: #232859;
+  --j2-firm-hero: #111927;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Medium.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Bold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah-sans/thmanyah-sans-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-sans: "Thmanyah Sans", var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Thmanyah Sans", var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-latin: "Thmanyah Sans", var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+
+  /* Jam3tak Semantic Color Utilities */
+  --color-canvas: var(--j2-canvas);
+  --color-surface: var(--j2-surface);
+  --color-raised: var(--j2-raised);
+  --color-line: var(--j2-line);
+  --color-ink: var(--j2-ink);
+  --color-j2-muted: var(--j2-muted);
+  --color-j2-neutral: var(--j2-neutral);
+
+  --color-firm: var(--j2-firm);
+  --color-on-firm: var(--j2-on-firm);
+  --color-firm-soft: var(--j2-firm-soft);
+  --color-firm-hero: var(--j2-firm-hero);
+
+  --color-identity-accent: var(--j2-identity-accent);
+  --color-identity-on-accent: var(--j2-identity-on-accent);
+  --color-identity-hero: var(--j2-identity-hero);
+  --color-identity-tint: var(--j2-identity-tint);
+
+  --color-admin: var(--j2-admin);
+  --color-on-admin: var(--j2-on-admin);
+  --color-admin-soft: var(--j2-admin-soft);
+  --color-admin-hero: var(--j2-admin-hero);
+
+  --color-hero-muted: var(--j2-hero-muted);
+  --color-on-hero: var(--j2-on-hero);
+
+  --color-success: var(--j2-success);
+  --color-success-soft: var(--j2-success-soft);
+  --color-critical: var(--j2-critical);
+  --color-critical-soft: var(--j2-critical-soft);
+
+  --color-marketing-cream: var(--j2-marketing-cream);
+  --color-marketing-white: var(--j2-marketing-white);
+  --color-marketing-charcoal: var(--j2-marketing-charcoal);
+  --color-marketing-rust: var(--j2-marketing-rust);
+  --color-marketing-peach: var(--j2-marketing-peach);
+  --color-marketing-muted: var(--j2-marketing-muted);
+
+  /* Shadcn/UI Standard Tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Exact Figma Radii */
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-24: 24px;
+  --radius-pill: 99px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased scroll-smooth;
+  }
+  body {
+    @apply bg-canvas text-ink min-h-screen;
+  }
+}
+
+/* Custom Legal Scale of Justice Loader Keyframes */
+@keyframes j2-beam-balance {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes j2-pan-sway-left {
+  0%, 100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes j2-pan-sway-right {
+  0%, 100% {
+    transform: translateY(4px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.j2-scale-beam {
+  transform-origin: 60px 32px;
+  animation: j2-beam-balance 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.j2-scale-pan-left {
+  animation: j2-pan-sway-left 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.j2-scale-pan-right {
+  animation: j2-pan-sway-right 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes j2-hero-page-scroll {
+  0%, 12% {
+    transform: translateY(0%);
+  }
+  70%, 88% {
+    transform: translateY(-44%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes j2-hero-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes j2-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.j2-hero-scroll-track {
+  animation: j2-hero-page-scroll 4.2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+.j2-hero-float-card {
+  animation: j2-hero-float 4.8s ease-in-out infinite;
+}
+
+.j2-hero-progress-fill {
+  transform-origin: right center;
+  animation: j2-hero-progress 4.2s linear forwards;
+}
+
+[dir="ltr"] .j2-hero-progress-fill {
+  transform-origin: left center;
+}
+
+@keyframes j2-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.j2-fade-up {
+  animation: j2-reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Reduced motion safeguard per Figma handoff spec (60:5278) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

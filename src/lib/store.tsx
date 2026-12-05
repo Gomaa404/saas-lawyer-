@@ -1,0 +1,759 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  AdminFirmRecord,
+  ClientDirectoryRecord,
+  DocumentRecord,
+  HearingRecord,
+  INITIAL_ADMIN_FIRMS,
+  INITIAL_CLIENTS,
+  INITIAL_DOCUMENTS,
+  INITIAL_FIRM_MEMBERS,
+  INITIAL_HEARINGS,
+  INITIAL_LAWYERS,
+  INITIAL_MATTERS,
+  INITIAL_PLATFORM_MEMBERS,
+  INITIAL_STAFF,
+  LawyerRecord,
+  MatterRecord,
+  MemberRecord,
+  StaffRecord,
+} from "./demo-data";
+import { Locale } from "./schemas";
+
+export type UserRole = "firm" | "admin" | "lawyer";
+export type FirmPlanKey = "free" | "essential" | "professional" | "custom";
+export type FirmAccent = "teal" | "indigo";
+
+export interface AppState {
+  locale: Locale;
+  sidebarOpen: boolean;
+  activeRole: UserRole;
+  signedInEmail: string;
+  ownerName: string;
+  firmProfile: {
+    id: string;
+    nameAr: string;
+    nameEn: string;
+    city: string;
+    teamSize: string;
+    accent: FirmAccent;
+    customLogoName: string | null;
+    customLogoDataUrl: string | null;
+    plan: FirmPlanKey;
+    customQuoteStatus: "none" | "submitted";
+    customQuoteSeats?: string;
+    customQuoteNeeds?: string;
+  };
+  publishedPrices: {
+    essential: number;
+    professional: number;
+  };
+  draftPriceEdit: {
+    planId: "essential" | "professional";
+    proposedPrice: number;
+  };
+  firmPermissions: {
+    clientDownloadDefault: boolean;
+    staffUpdateHearings: boolean;
+  };
+  platformPermissions: {
+    supportViewReports: boolean;
+  };
+  matters: MatterRecord[];
+  hearings: HearingRecord[];
+  documents: DocumentRecord[];
+  clients: typeof INITIAL_CLIENTS;
+  lawyers: typeof INITIAL_LAWYERS;
+  staff: typeof INITIAL_STAFF;
+  firmMembers: MemberRecord[];
+  platformMembers: MemberRecord[];
+  adminFirms: AdminFirmRecord[];
+  selectedAdminFirmId: string;
+  activeLawyerId: string;
+}
+
+const DEFAULT_STATE: AppState = {
+  locale: "ar",
+  sidebarOpen: true,
+  activeRole: "firm",
+  signedInEmail: "owner@example.com",
+  ownerName: "سارة الرشيد",
+  firmProfile: {
+    id: "FIR-0104",
+    nameAr: "مكتب الرشيد للمحاماة",
+    nameEn: "Al-Rashid Law Firm",
+    city: "الرياض",
+    teamSize: "2–12",
+    accent: "teal",
+    customLogoName: null,
+    customLogoDataUrl: null,
+    plan: "free",
+    customQuoteStatus: "none",
+  },
+  publishedPrices: {
+    essential: 149,
+    professional: 329,
+  },
+  draftPriceEdit: {
+    planId: "professional",
+    proposedPrice: 379,
+  },
+  firmPermissions: {
+    clientDownloadDefault: true,
+    staffUpdateHearings: false,
+  },
+  platformPermissions: {
+    supportViewReports: false,
+  },
+  matters: INITIAL_MATTERS,
+  hearings: INITIAL_HEARINGS,
+  documents: INITIAL_DOCUMENTS,
+  clients: INITIAL_CLIENTS,
+  lawyers: INITIAL_LAWYERS,
+  staff: INITIAL_STAFF,
+  firmMembers: INITIAL_FIRM_MEMBERS,
+  platformMembers: INITIAL_PLATFORM_MEMBERS,
+  adminFirms: INITIAL_ADMIN_FIRMS,
+  selectedAdminFirmId: "FIR-0104",
+  activeLawyerId: "L-006",
+};
+
+const STORAGE_KEY = "jam3tak_v03_state";
+
+interface StoreContextValue {
+  state: AppState;
+  hydrated: boolean;
+  toggleSidebarOpen: () => void;
+  setSidebarOpen: (open: boolean) => void;
+  toggleLocale: () => void;
+  setLocale: (locale: Locale) => void;
+  setRole: (role: UserRole, email?: string) => void;
+  updateOnboardingAccount: (name: string, email: string) => void;
+  updateOnboardingFirm: (firmName: string, city: string, teamSize: string) => void;
+  activatePlan: (plan: FirmPlanKey) => void;
+  submitCustomQuote: (seats: string, needs: string) => void;
+  saveFirmBranding: (accent: FirmAccent, displayName: string, logoName?: string | null, logoDataUrl?: string | null) => void;
+  toggleFirmPermission: (key: "clientDownloadDefault" | "staffUpdateHearings") => void;
+  togglePlatformPermission: () => void;
+  setDraftPrice: (planId: "essential" | "professional", price: number) => void;
+  publishDraftPrice: () => void;
+  selectAdminFirm: (firmId: string) => void;
+  updateFirmClientDownload: (firmId: string, allowed: boolean) => void;
+  recordClientResetRequest: (firmId: string) => void;
+  removeMember: (scope: "firm" | "platform", memberId: string) => { ok: boolean; error?: string };
+  moveMatterToTrash: (matterId: string) => void;
+  restoreMatterFromTrash: (matterId: string) => void;
+  addMatter: (matter: MatterRecord) => void;
+  updateMatter: (matterId: string, patch: Partial<MatterRecord>) => void;
+  deleteMatterPermanently: (matterId: string) => void;
+  confirmHearing: (hearingId: string) => void;
+  toggleHearingStatus: (hearingId: string) => void;
+  addHearing: (hearing: HearingRecord) => void;
+  updateHearing: (hearingId: string, patch: Partial<HearingRecord>) => void;
+  deleteHearing: (hearingId: string) => void;
+  addDocument: (document: DocumentRecord) => void;
+  updateDocument: (documentId: string, patch: Partial<DocumentRecord>) => void;
+  deleteDocument: (documentId: string) => void;
+  toggleDocumentStatus: (documentId: string) => void;
+  addClient: (client: ClientDirectoryRecord) => void;
+  updateClient: (clientId: string, patch: Partial<ClientDirectoryRecord>) => void;
+  deleteClient: (clientId: string) => void;
+  toggleClientActive: (clientId: string) => void;
+  addLawyer: (lawyer: LawyerRecord) => void;
+  updateLawyer: (lawyerId: string, patch: Partial<LawyerRecord>) => void;
+  deleteLawyer: (lawyerId: string) => void;
+  toggleLawyerActive: (lawyerId: string) => void;
+  addStaff: (staff: StaffRecord) => void;
+  updateStaff: (staffId: string, patch: Partial<StaffRecord>) => void;
+  deleteStaff: (staffId: string) => void;
+  toggleStaffActive: (staffId: string) => void;
+  setActiveLawyerId: (lawyerId: string) => void;
+  resetDemoState: () => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+export function AppStoreProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<AppState>(DEFAULT_STATE);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<AppState> & {
+            activeRole?: string;
+            clients?: Array<{ status?: string } & ClientDirectoryRecord>;
+          };
+          const normalizedRole: UserRole =
+            parsed.activeRole === "admin"
+              ? "admin"
+              : parsed.activeRole === "lawyer"
+              ? "lawyer"
+              : "firm";
+          const normalizedClients = Array.isArray(parsed.clients)
+            ? parsed.clients.map((c) => ({
+                ...c,
+                status:
+                  c.status === "inactive" ? ("inactive" as const) : ("active" as const),
+              }))
+            : undefined;
+          setState((prev) => ({
+            ...prev,
+            ...parsed,
+            activeRole: normalizedRole,
+            ...(normalizedClients ? { clients: normalizedClients } : {}),
+          }));
+        }
+      } catch {
+        // Ignore storage read errors
+      } finally {
+        setHydrated(true);
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state, hydrated]);
+
+  // Keep <html lang> and <html dir> synchronized with active locale
+  useEffect(() => {
+    const html = document.documentElement;
+    html.lang = state.locale;
+    html.dir = state.locale === "ar" ? "rtl" : "ltr";
+  }, [state.locale]);
+
+  const toggleSidebarOpen = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      sidebarOpen: !prev.sidebarOpen,
+    }));
+  }, []);
+
+  const setSidebarOpen = useCallback((open: boolean) => {
+    setState((prev) => ({ ...prev, sidebarOpen: open }));
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      locale: prev.locale === "ar" ? "en" : "ar",
+    }));
+  }, []);
+
+  const setLocale = useCallback((locale: Locale) => {
+    setState((prev) => ({ ...prev, locale }));
+  }, []);
+
+  const setRole = useCallback((role: UserRole, email?: string) => {
+    setState((prev) => ({
+      ...prev,
+      activeRole: role,
+      signedInEmail: email ?? prev.signedInEmail,
+    }));
+  }, []);
+
+  const updateOnboardingAccount = useCallback((name: string, email: string) => {
+    setState((prev) => ({
+      ...prev,
+      ownerName: name,
+      signedInEmail: email,
+    }));
+  }, []);
+
+  const updateOnboardingFirm = useCallback((firmName: string, city: string, teamSize: string) => {
+    setState((prev) => ({
+      ...prev,
+      firmProfile: {
+        ...prev.firmProfile,
+        nameAr: firmName,
+        nameEn: firmName,
+        city,
+        teamSize,
+      },
+    }));
+  }, []);
+
+  const activatePlan = useCallback((plan: FirmPlanKey) => {
+    setState((prev) => ({
+      ...prev,
+      firmProfile: {
+        ...prev.firmProfile,
+        plan,
+      },
+    }));
+  }, []);
+
+  const submitCustomQuote = useCallback((seats: string, needs: string) => {
+    setState((prev) => ({
+      ...prev,
+      firmProfile: {
+        ...prev.firmProfile,
+        customQuoteStatus: "submitted",
+        customQuoteSeats: seats,
+        customQuoteNeeds: needs,
+      },
+    }));
+  }, []);
+
+  const saveFirmBranding = useCallback(
+    (accent: FirmAccent, displayName: string, logoName?: string | null, logoDataUrl?: string | null) => {
+      setState((prev) => ({
+        ...prev,
+        firmProfile: {
+          ...prev.firmProfile,
+          accent,
+          nameAr: prev.locale === "ar" ? displayName : prev.firmProfile.nameAr,
+          nameEn: prev.locale === "en" ? displayName : prev.firmProfile.nameEn,
+          customLogoName: logoName !== undefined ? logoName : prev.firmProfile.customLogoName,
+          customLogoDataUrl: logoDataUrl !== undefined ? logoDataUrl : prev.firmProfile.customLogoDataUrl,
+        },
+      }));
+    },
+    []
+  );
+
+  const toggleFirmPermission = useCallback(
+    (key: "clientDownloadDefault" | "staffUpdateHearings") => {
+      setState((prev) => ({
+        ...prev,
+        firmPermissions: {
+          ...prev.firmPermissions,
+          [key]: !prev.firmPermissions[key],
+        },
+      }));
+    },
+    []
+  );
+
+  const togglePlatformPermission = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      platformPermissions: {
+        supportViewReports: !prev.platformPermissions.supportViewReports,
+      },
+    }));
+  }, []);
+
+  const setDraftPrice = useCallback((planId: "essential" | "professional", price: number) => {
+    setState((prev) => ({
+      ...prev,
+      draftPriceEdit: { planId, proposedPrice: price },
+    }));
+  }, []);
+
+  const publishDraftPrice = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      publishedPrices: {
+        ...prev.publishedPrices,
+        [prev.draftPriceEdit.planId]: prev.draftPriceEdit.proposedPrice,
+      },
+    }));
+  }, []);
+
+  const selectAdminFirm = useCallback((firmId: string) => {
+    setState((prev) => ({ ...prev, selectedAdminFirmId: firmId }));
+  }, []);
+
+  const updateFirmClientDownload = useCallback((firmId: string, allowed: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      adminFirms: prev.adminFirms.map((f) =>
+        f.id === firmId
+          ? {
+              ...f,
+              client: {
+                ...f.client,
+                downloadSharedDocuments: allowed,
+                latestAuditAr: allowed
+                  ? "تم السماح بتنزيل المستندات المشتركة"
+                  : "تم إيقاف تنزيل المستندات المشتركة",
+                latestAuditEn: allowed
+                  ? "Shared document downloads allowed"
+                  : "Shared document downloads blocked",
+              },
+            }
+          : f
+      ),
+    }));
+  }, []);
+
+  const recordClientResetRequest = useCallback((firmId: string) => {
+    setState((prev) => ({
+      ...prev,
+      adminFirms: prev.adminFirms.map((f) =>
+        f.id === firmId
+          ? {
+              ...f,
+              client: {
+                ...f.client,
+                latestAuditAr: "تم تسجيل طلب إعادة تعيين كلمة المرور",
+                latestAuditEn: "Password reset request recorded",
+              },
+            }
+          : f
+      ),
+    }));
+  }, []);
+
+  const removeMember = useCallback(
+    (scope: "firm" | "platform", memberId: string) => {
+      const list = scope === "firm" ? state.firmMembers : state.platformMembers;
+      const target = list.find((m) => m.id === memberId);
+      if (!target) return { ok: false, error: "Member not found" };
+      if (target.protectionReason !== "eligible") {
+        return {
+          ok: false,
+          error:
+            state.locale === "ar"
+              ? "هذا الحساب محمي ولا يمكن إزالته"
+              : "This account is protected and cannot be removed",
+        };
+      }
+      setState((prev) => ({
+        ...prev,
+        firmMembers:
+          scope === "firm"
+            ? prev.firmMembers.filter((m) => m.id !== memberId)
+            : prev.firmMembers,
+        platformMembers:
+          scope === "platform"
+            ? prev.platformMembers.filter((m) => m.id !== memberId)
+            : prev.platformMembers,
+      }));
+      return { ok: true };
+    },
+    [state.firmMembers, state.platformMembers, state.locale]
+  );
+
+  const moveMatterToTrash = useCallback((matterId: string) => {
+    setState((prev) => ({
+      ...prev,
+      matters: prev.matters.map((m) =>
+        m.id === matterId ? { ...m, trashed: true } : m
+      ),
+    }));
+  }, []);
+
+  const restoreMatterFromTrash = useCallback((matterId: string) => {
+    setState((prev) => ({
+      ...prev,
+      matters: prev.matters.map((m) =>
+        m.id === matterId ? { ...m, trashed: false } : m
+      ),
+    }));
+  }, []);
+
+  const addMatter = useCallback((matter: MatterRecord) => {
+    setState((prev) => ({
+      ...prev,
+      matters: [matter, ...prev.matters],
+    }));
+  }, []);
+
+  const updateMatter = useCallback(
+    (matterId: string, patch: Partial<MatterRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        matters: prev.matters.map((m) =>
+          m.id === matterId ? { ...m, ...patch } : m
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteMatterPermanently = useCallback((matterId: string) => {
+    setState((prev) => ({
+      ...prev,
+      matters: prev.matters.filter((m) => m.id !== matterId),
+    }));
+  }, []);
+
+  const confirmHearing = useCallback((hearingId: string) => {
+    setState((prev) => ({
+      ...prev,
+      hearings: prev.hearings.map((h) =>
+        h.id === hearingId ? { ...h, status: "confirmed" } : h
+      ),
+    }));
+  }, []);
+
+  const toggleHearingStatus = useCallback((hearingId: string) => {
+    setState((prev) => ({
+      ...prev,
+      hearings: prev.hearings.map((h) =>
+        h.id === hearingId
+          ? {
+              ...h,
+              status:
+                h.status === "confirmed"
+                  ? "awaiting_confirmation"
+                  : "confirmed",
+            }
+          : h
+      ),
+    }));
+  }, []);
+
+  const addHearing = useCallback((hearing: HearingRecord) => {
+    setState((prev) => ({
+      ...prev,
+      hearings: [hearing, ...prev.hearings],
+    }));
+  }, []);
+
+  const updateHearing = useCallback(
+    (hearingId: string, patch: Partial<HearingRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        hearings: prev.hearings.map((h) =>
+          h.id === hearingId ? { ...h, ...patch } : h
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteHearing = useCallback((hearingId: string) => {
+    setState((prev) => ({
+      ...prev,
+      hearings: prev.hearings.filter((h) => h.id !== hearingId),
+    }));
+  }, []);
+
+  const addDocument = useCallback((document: DocumentRecord) => {
+    setState((prev) => ({
+      ...prev,
+      documents: [document, ...prev.documents],
+    }));
+  }, []);
+
+  const updateDocument = useCallback(
+    (documentId: string, patch: Partial<DocumentRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        documents: prev.documents.map((d) =>
+          d.id === documentId ? { ...d, ...patch } : d
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteDocument = useCallback((documentId: string) => {
+    setState((prev) => ({
+      ...prev,
+      documents: prev.documents.filter((d) => d.id !== documentId),
+    }));
+  }, []);
+
+  const toggleDocumentStatus = useCallback((documentId: string) => {
+    setState((prev) => ({
+      ...prev,
+      documents: prev.documents.map((d) =>
+        d.id === documentId
+          ? { ...d, status: d.status === "shared" ? "in_review" : "shared" }
+          : d
+      ),
+    }));
+  }, []);
+
+  const addClient = useCallback((client: ClientDirectoryRecord) => {
+    setState((prev) => ({
+      ...prev,
+      clients: [client, ...prev.clients],
+    }));
+  }, []);
+
+  const updateClient = useCallback(
+    (clientId: string, patch: Partial<ClientDirectoryRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        clients: prev.clients.map((c) =>
+          c.id === clientId ? { ...c, ...patch } : c
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteClient = useCallback((clientId: string) => {
+    setState((prev) => ({
+      ...prev,
+      clients: prev.clients.filter((c) => c.id !== clientId),
+    }));
+  }, []);
+
+  const toggleClientActive = useCallback((clientId: string) => {
+    setState((prev) => ({
+      ...prev,
+      clients: prev.clients.map((c) =>
+        c.id === clientId
+          ? { ...c, status: c.status === "inactive" ? "active" : "inactive" }
+          : c
+      ),
+    }));
+  }, []);
+
+  const addLawyer = useCallback((lawyer: LawyerRecord) => {
+    setState((prev) => ({
+      ...prev,
+      lawyers: [{ ...lawyer, status: lawyer.status ?? "active" }, ...prev.lawyers],
+    }));
+  }, []);
+
+  const updateLawyer = useCallback(
+    (lawyerId: string, patch: Partial<LawyerRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        lawyers: prev.lawyers.map((l) =>
+          l.id === lawyerId ? { ...l, ...patch } : l
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteLawyer = useCallback((lawyerId: string) => {
+    setState((prev) => ({
+      ...prev,
+      lawyers: prev.lawyers.filter((l) => l.id !== lawyerId || l.isCurrentUser),
+    }));
+  }, []);
+
+  const toggleLawyerActive = useCallback((lawyerId: string) => {
+    setState((prev) => ({
+      ...prev,
+      lawyers: prev.lawyers.map((l) => {
+        if (l.id !== lawyerId || l.isCurrentUser) return l;
+        const current = l.status ?? "active";
+        return { ...l, status: current === "active" ? "inactive" : "active" };
+      }),
+    }));
+  }, []);
+
+  const addStaff = useCallback((staffItem: StaffRecord) => {
+    setState((prev) => ({
+      ...prev,
+      staff: [staffItem, ...prev.staff],
+    }));
+  }, []);
+
+  const updateStaff = useCallback(
+    (staffId: string, patch: Partial<StaffRecord>) => {
+      setState((prev) => ({
+        ...prev,
+        staff: prev.staff.map((s) =>
+          s.id === staffId ? { ...s, ...patch } : s
+        ),
+      }));
+    },
+    []
+  );
+
+  const deleteStaff = useCallback((staffId: string) => {
+    setState((prev) => ({
+      ...prev,
+      staff: prev.staff.filter((s) => s.id !== staffId),
+    }));
+  }, []);
+
+  const toggleStaffActive = useCallback((staffId: string) => {
+    setState((prev) => ({
+      ...prev,
+      staff: prev.staff.map((s) =>
+        s.id === staffId
+          ? { ...s, status: s.status === "inactive" ? "active" : "inactive" }
+          : s
+      ),
+    }));
+  }, []);
+
+  const setActiveLawyerId = useCallback((lawyerId: string) => {
+    setState((prev) => ({ ...prev, activeLawyerId: lawyerId }));
+  }, []);
+
+  const resetDemoState = useCallback(() => {
+    setState(DEFAULT_STATE);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  return (
+    <StoreContext.Provider
+      value={{
+        state,
+        hydrated,
+        toggleSidebarOpen,
+        setSidebarOpen,
+        toggleLocale,
+        setLocale,
+        setRole,
+        updateOnboardingAccount,
+        updateOnboardingFirm,
+        activatePlan,
+        submitCustomQuote,
+        saveFirmBranding,
+        toggleFirmPermission,
+        togglePlatformPermission,
+        setDraftPrice,
+        publishDraftPrice,
+        selectAdminFirm,
+        updateFirmClientDownload,
+        recordClientResetRequest,
+        removeMember,
+        moveMatterToTrash,
+        restoreMatterFromTrash,
+        addMatter,
+        updateMatter,
+        deleteMatterPermanently,
+        confirmHearing,
+        toggleHearingStatus,
+        addHearing,
+        updateHearing,
+        deleteHearing,
+        addDocument,
+        updateDocument,
+        deleteDocument,
+        toggleDocumentStatus,
+        addClient,
+        updateClient,
+        deleteClient,
+        toggleClientActive,
+        addLawyer,
+        updateLawyer,
+        deleteLawyer,
+        toggleLawyerActive,
+        addStaff,
+        updateStaff,
+        deleteStaff,
+        toggleStaffActive,
+        setActiveLawyerId,
+        resetDemoState,
+      }}
+    >
+      {children}
+    </StoreContext.Provider>
+  );
+}
+
+export function useAppStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useAppStore must be used inside AppStoreProvider");
+  return ctx;
+}
