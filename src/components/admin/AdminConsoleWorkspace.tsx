@@ -26,6 +26,8 @@ import {
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { AdminSubscriptionsPanel } from "@/components/admin/AdminSubscriptionsPanel";
+import { AdminSupportQueuePanel } from "@/components/admin/AdminSupportQueuePanel";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -39,50 +41,6 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-
-interface TicketItem {
-  id: string;
-  firmAr: string;
-  firmEn: string;
-  subjectAr: string;
-  subjectEn: string;
-  priority: "high" | "normal";
-  status: "open" | "resolved";
-  updatedAt: string;
-}
-
-const INITIAL_TICKETS: TicketItem[] = [
-  {
-    id: "TK-2044",
-    firmAr: "مكتب الرشيد للمحاماة",
-    firmEn: "Al-Rashid Law Firm",
-    subjectAr: "تفعيل مقعد إضافي للمحامي المتدرب",
-    subjectEn: "Activate additional seat for associate lawyer",
-    priority: "high",
-    status: "open",
-    updatedAt: "10:15 AM",
-  },
-  {
-    id: "TK-2041",
-    firmAr: "مكتب المنارة القانوني",
-    firmEn: "Al-Manara Legal",
-    subjectAr: "استيراد ملفات القضايا من جدول Excel",
-    subjectEn: "Import existing matters from Excel sheet",
-    priority: "normal",
-    status: "open",
-    updatedAt: "Yesterday",
-  },
-  {
-    id: "TK-2038",
-    firmAr: "شركة سند القانونية",
-    firmEn: "Sanad Legal Co.",
-    subjectAr: "إصدار فاتورة ضريبية ربع سنوية",
-    subjectEn: "Generate quarterly tax invoice",
-    priority: "normal",
-    status: "resolved",
-    updatedAt: "22 Oct",
-  },
-];
 
 export function AdminConsoleWorkspace({
   activeTab,
@@ -103,7 +61,6 @@ export function AdminConsoleWorkspace({
   const [refreshing, setRefreshing] = useState(false);
   const [firmSearch, setFirmSearch] = useState("");
   const [firmFilter, setFirmFilter] = useState<"all" | "active" | "trial">("all");
-  const [tickets, setTickets] = useState<TicketItem[]>(INITIAL_TICKETS);
   const [trialDays, setTrialDays] = useState("14");
   const [requireMfa, setRequireMfa] = useState(true);
   const [autoNotifyRenewal, setAutoNotifyRenewal] = useState(true);
@@ -635,62 +592,7 @@ export function AdminConsoleWorkspace({
 
         {/* TAB 4: Subscriptions & Custom Quotes */}
         <TabsContent value="subscriptions" className="flex flex-col gap-[12px]">
-          <div className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-surface p-[20px]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-[19px] font-bold text-ink">
-                  {isAr
-                    ? "الاشتراكات النشطة وطلبات الترقية"
-                    : "Active subscriptions & custom quote requests"}
-                </h2>
-                <p className="text-[13px] text-j2-muted">
-                  {isAr
-                    ? "مراجعة مواعيد التجديد وحالات الباقات للمكاتب المشتركة."
-                    : "Monitor renewal dates, seat caps, and quote statuses."}
-                </p>
-              </div>
-              <J2Status tone="positive">
-                {isAr
-                  ? `${state.adminFirms.length} اشتراكات متابعة`
-                  : `${state.adminFirms.length} tracked`}
-              </J2Status>
-            </div>
-
-            <div className="flex flex-col gap-[8px]">
-              {state.adminFirms.map((firm) => (
-                <div
-                  key={firm.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-raised px-[14px] py-[12px]"
-                >
-                  <div className="min-w-[180px] flex-1">
-                    <p className="text-[14px] font-bold text-ink">
-                      {isAr ? firm.nameAr : firm.nameEn}
-                    </p>
-                    <p className="text-[12px] text-j2-muted">
-                      {planLabels[firm.planKey]} · {firm.seatsUsed}/
-                      {firm.seatsTotal} {isAr ? "مقعد" : "seats"}
-                    </p>
-                  </div>
-                  <div className="text-[13px] font-semibold text-ink">
-                    {isAr
-                      ? `التجديد خلال ${firm.daysUntilRenewal} يومًا`
-                      : `Renews in ${firm.daysUntilRenewal}d`}
-                  </div>
-                  <J2Status
-                    tone={firm.status === "active" ? "positive" : "attention"}
-                  >
-                    {firm.status === "active"
-                      ? isAr
-                        ? "مدفوع ونشط"
-                        : "Active paid"
-                      : isAr
-                      ? "فترة تجربة"
-                      : "Trial"}
-                  </J2Status>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminSubscriptionsPanel />
         </TabsContent>
 
         {/* TAB 5: Billing & Revenue */}
@@ -963,88 +865,7 @@ export function AdminConsoleWorkspace({
 
         {/* TAB 9: Support Queue */}
         <TabsContent value="tickets" className="flex flex-col gap-[12px]">
-          <div className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-surface p-[20px]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[19px] font-bold text-ink">
-                {isAr
-                  ? "تذاكر الدعم الفني الواردة"
-                  : "Incoming firm support tickets"}
-              </h2>
-              <J2Status tone="attention">
-                {isAr
-                  ? `${tickets.filter((t) => t.status === "open").length} مفتوحة`
-                  : `${tickets.filter((t) => t.status === "open").length} open`}
-              </J2Status>
-            </div>
-
-            <div className="flex flex-col gap-[8px]">
-              {tickets.map((t) => (
-                <div
-                  key={t.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-raised px-[14px] py-[12px]"
-                >
-                  <div className="min-w-[200px] flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-latin text-[12px] font-bold text-admin">
-                        {t.id}
-                      </span>
-                      <span className="text-[14px] font-bold text-ink">
-                        {isAr ? t.subjectAr : t.subjectEn}
-                      </span>
-                    </div>
-                    <p className="text-[12px] text-j2-muted">
-                      {isAr ? t.firmAr : t.firmEn} · {t.updatedAt}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <J2Status
-                      tone={t.status === "resolved" ? "positive" : "attention"}
-                    >
-                      {t.status === "resolved"
-                        ? isAr
-                          ? "تم الحل"
-                          : "Resolved"
-                        : isAr
-                        ? "قيد المتابعة"
-                        : "Open"}
-                    </J2Status>
-                    <J2Button
-                      type="button"
-                      onClick={() => {
-                        setTickets((prev) =>
-                          prev.map((item) =>
-                            item.id === t.id
-                              ? {
-                                  ...item,
-                                  status:
-                                    item.status === "open"
-                                      ? "resolved"
-                                      : "open",
-                                }
-                              : item
-                          )
-                        );
-                        toast.success(
-                          isAr
-                            ? `تم تحديث حالة التذكرة ${t.id}`
-                            : `Updated ticket ${t.id}`
-                        );
-                      }}
-                      className="min-h-[34px] px-[12px] py-[6px] text-[12px]"
-                    >
-                      {t.status === "open"
-                        ? isAr
-                          ? "إغلاق التذكرة"
-                          : "Mark resolved"
-                        : isAr
-                        ? "إعادة فتح"
-                        : "Reopen"}
-                    </J2Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminSupportQueuePanel />
         </TabsContent>
 
         {/* TAB 10: Audit Log */}

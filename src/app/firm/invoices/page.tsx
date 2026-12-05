@@ -2,7 +2,11 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useAppStore } from "@/lib/store";
+import { createInvoiceSchema } from "@/lib/schemas";
 import { WorkspaceShell } from "@/components/shells/WorkspaceShell";
 import {
   J2Button,
@@ -87,6 +91,8 @@ const INITIAL_INVOICES: FirmInvoiceItem[] = [
 
 let nextInvNum = 9045;
 
+type InvoiceFormValues = z.infer<ReturnType<typeof createInvoiceSchema>>;
+
 export default function FirmInvoicesPage() {
   const { state } = useAppStore();
   const isAr = state.locale === "ar";
@@ -95,13 +101,22 @@ export default function FirmInvoicesPage() {
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const [newClientName, setNewClientName] = useState(
-    state.clients[0]?.nameAr ?? "شركة مدار للتجارة"
-  );
-  const [newMatterId, setNewMatterId] = useState(
-    state.matters[0]?.id ?? "C-2418"
-  );
-  const [newAmount, setNewAmount] = useState("6500");
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<InvoiceFormValues>({
+    mode: "onTouched",
+    reValidateMode: "onChange",
+    resolver: zodResolver(createInvoiceSchema(state.locale)) as never,
+    defaultValues: {
+      clientId: state.clients[0]?.id ?? "",
+      matterId: state.matters[0]?.id ?? "",
+      amount: 6500,
+    },
+  });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -145,25 +160,22 @@ export default function FirmInvoicesPage() {
     );
   };
 
-  const handleCreate = (e: React.FormEvent) => {
-    e.preventDefault();
-    const numericAmount = Math.max(Number(newAmount) || 0, 100);
+  const handleCreate = (values: InvoiceFormValues) => {
     const id = `INV-${nextInvNum++}`;
-    const matchedClient = state.clients.find(
-      (c) => c.nameAr === newClientName || c.nameEn === newClientName
-    );
+    const matchedClient = state.clients.find((c) => c.id === values.clientId);
     setInvoices((prev) => [
       {
         id,
-        clientAr: matchedClient?.nameAr ?? newClientName,
-        clientEn: matchedClient?.nameEn ?? newClientName,
-        matterId: newMatterId,
-        amount: numericAmount,
+        clientAr: matchedClient?.nameAr ?? values.clientId,
+        clientEn: matchedClient?.nameEn ?? values.clientId,
+        matterId: values.matterId,
+        amount: values.amount,
         status: "pending",
         dueDate: "15 Nov 2026",
       },
       ...prev,
     ]);
+    reset();
     setDialogOpen(false);
     toast.success(
       isAr ? `تم إصدار الفاتورة ${id} بنجاح` : `Invoice ${id} issued`
@@ -327,53 +339,122 @@ export default function FirmInvoicesPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreate} className="flex flex-col gap-[12px]">
-            <J2FormField id="inv-client" label={isAr ? "الموكل" : "Client"}>
-              <Select
-                value={newClientName}
-                onValueChange={(v) => v && setNewClientName(v)}
-              >
-                <SelectTrigger className="h-[40px] w-full rounded-[10px] border border-line bg-raised px-[12px] text-[13px] font-bold text-ink">
-                  <SelectValue>{newClientName}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {state.clients.map((c) => (
-                    <SelectItem key={c.id} value={isAr ? c.nameAr : c.nameEn}>
-                      {isAr ? c.nameAr : c.nameEn}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <form
+            noValidate
+            onSubmit={handleSubmit(handleCreate)}
+            className="flex flex-col gap-[12px]"
+          >
+            <J2FormField
+              id="inv-client"
+              label={isAr ? "الموكل" : "Client"}
+              error={errors.clientId?.message}
+            >
+              <Controller
+                name="clientId"
+                control={control}
+                render={({ field }) => {
+                  const selectedClient = state.clients.find(
+                    (client) => client.id === field.value
+                  );
+                  return (
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => value && field.onChange(value)}
+                    >
+                      <SelectTrigger
+                        id="inv-client"
+                        className="h-[40px] w-full rounded-[10px] border border-line bg-raised px-[12px] text-[13px] font-bold text-ink"
+                      >
+                        <SelectValue>
+                          {selectedClient
+                            ? isAr
+                              ? selectedClient.nameAr
+                              : selectedClient.nameEn
+                            : isAr
+                            ? "اختر الموكل"
+                            : "Select client"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {state.clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {isAr ? client.nameAr : client.nameEn}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                }}
+              />
             </J2FormField>
 
-            <J2FormField id="inv-matter" label={isAr ? "القضية" : "Matter"}>
-              <Select
-                value={newMatterId}
-                onValueChange={(v) => v && setNewMatterId(v)}
-              >
-                <SelectTrigger className="h-[40px] w-full rounded-[10px] border border-line bg-raised px-[12px] text-[13px] font-bold text-ink">
-                  <SelectValue>{newMatterId}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {state.matters.filter((m) => !m.trashed).map((m) => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.id} · {isAr ? m.titleAr : m.titleEn}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <J2FormField
+              id="inv-matter"
+              label={isAr ? "القضية" : "Matter"}
+              error={errors.matterId?.message}
+            >
+              <Controller
+                name="matterId"
+                control={control}
+                render={({ field }) => {
+                  const selectedMatter = state.matters.find(
+                    (matter) => matter.id === field.value
+                  );
+                  return (
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => value && field.onChange(value)}
+                    >
+                      <SelectTrigger
+                        id="inv-matter"
+                        className="h-[40px] w-full rounded-[10px] border border-line bg-raised px-[12px] text-[13px] font-bold text-ink"
+                      >
+                        <SelectValue>
+                          {selectedMatter
+                            ? `${selectedMatter.id} · ${
+                                isAr
+                                  ? selectedMatter.titleAr
+                                  : selectedMatter.titleEn
+                              }`
+                            : isAr
+                            ? "اختر القضية"
+                            : "Select matter"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {state.matters
+                          .filter((matter) => !matter.trashed)
+                          .map((matter) => (
+                            <SelectItem key={matter.id} value={matter.id}>
+                              {matter.id} ·{" "}
+                              {isAr ? matter.titleAr : matter.titleEn}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                }}
+              />
             </J2FormField>
 
             <J2FormField
               id="inv-amount"
               label={isAr ? "المبلغ (ريال سعودي)" : "Amount (SAR)"}
+              error={errors.amount?.message}
+              hint={
+                isAr
+                  ? "الحد الأدنى 100 ر.س"
+                  : "Minimum SAR 100"
+              }
             >
               <J2Input
                 id="inv-amount"
                 type="number"
+                min={100}
+                max={1000000}
                 dir="ltr"
-                value={newAmount}
-                onChange={(e) => setNewAmount(e.target.value)}
+                hasError={Boolean(errors.amount)}
+                {...register("amount", { valueAsNumber: true })}
               />
             </J2FormField>
 
@@ -381,7 +462,7 @@ export default function FirmInvoicesPage() {
               <J2Button type="button" onClick={() => setDialogOpen(false)}>
                 {isAr ? "إلغاء" : "Cancel"}
               </J2Button>
-              <J2Button type="submit" j2Variant="firm">
+              <J2Button type="submit" j2Variant="firm" disabled={isSubmitting}>
                 {isAr ? "حفظ وإصدار" : "Issue"}
               </J2Button>
             </DialogFooter>

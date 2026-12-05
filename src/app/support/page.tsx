@@ -4,8 +4,16 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useAppStore } from "@/lib/store";
+import {
+  createPublicTicketSchema,
+  TICKET_CATEGORY_OPTIONS,
+  TICKET_PRIORITY_OPTIONS,
+} from "@/lib/schemas";
+import {
+  TICKET_CATEGORY_LABELS,
+  TICKET_PRIORITY_LABELS,
+} from "@/lib/tickets";
 import { PublicSiteShell } from "@/components/shells/PublicSiteShell";
 import { J2Button, J2Status } from "@/components/shared/Jam3takPrimitives";
 import { J2FormField, J2Input, J2Textarea } from "@/components/shared/FormField";
@@ -22,40 +30,27 @@ import {
   HeadphonesIcon,
   MailIcon,
   MessageSquareIcon,
+  PhoneIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
-function createSupportSchema(isAr: boolean) {
-  return z.object({
-    fullName: z
-      .string()
-      .trim()
-      .min(2, isAr ? "الاسم الكامل مطلوب (حرفان على الأقل)" : "Full name is required"),
-    email: z
-      .string()
-      .trim()
-      .email(isAr ? "أدخل بريدًا إلكترونيًا صحيحًا" : "Enter a valid email address"),
-    firmName: z
-      .string()
-      .trim()
-      .min(2, isAr ? "اسم المكتب أو الجهة مطلوب" : "Firm name is required"),
-    category: z.enum(["technical", "billing", "onboarding", "account"]),
-    message: z
-      .string()
-      .trim()
-      .min(10, isAr ? "اكتب تفاصيل الطلب (10 أحرف على الأقل)" : "Describe your request (min 10 characters)"),
-  });
-}
-
-type SupportFormValues = z.infer<ReturnType<typeof createSupportSchema>>;
+type SupportFormValues = {
+  fullName: string;
+  email: string;
+  phone: string;
+  firmName: string;
+  subject: string;
+  category: (typeof TICKET_CATEGORY_OPTIONS)[number];
+  priority: (typeof TICKET_PRIORITY_OPTIONS)[number];
+  description: string;
+};
 
 export default function SupportAndCustomerCarePage() {
-  const { state } = useAppStore();
+  const { state, createTicket } = useAppStore();
   const isAr = state.locale === "ar";
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
-  const [ticketSeq, setTicketSeq] = useState(2048);
 
-  const schema = useMemo(() => createSupportSchema(isAr), [isAr]);
+  const schema = useMemo(() => createPublicTicketSchema(state.locale), [state.locale]);
 
   const {
     register,
@@ -64,31 +59,44 @@ export default function SupportAndCustomerCarePage() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<SupportFormValues>({
-    resolver: zodResolver(schema),
+    mode: "onTouched",
+    reValidateMode: "onChange",
+    resolver: zodResolver(schema) as never,
     defaultValues: {
       fullName: "",
       email: "",
+      phone: "",
       firmName: "",
+      subject: "",
       category: "technical",
-      message: "",
+      priority: "normal",
+      description: "",
     },
   });
 
-  const categoryLabels: Record<SupportFormValues["category"], { ar: string; en: string }> = {
-    technical: { ar: "دعم فني وتقني", en: "Technical support" },
-    billing: { ar: "الفوترة والباقات", en: "Billing & subscriptions" },
-    onboarding: { ar: "إعداد وتدريب المكتب", en: "Firm onboarding" },
-    account: { ar: "الصلاحيات والحسابات", en: "Roles & accounts" },
-  };
-
   const onSubmit = (values: SupportFormValues) => {
-    const ticketId = `TK-${ticketSeq}`;
-    setTicketSeq((n) => n + 1);
-    setSubmittedTicket(`${ticketId} · ${values.firmName}`);
+    const matchedFirm = state.adminFirms.find(
+      (firm) =>
+        firm.nameAr.trim() === values.firmName.trim() ||
+        firm.nameEn.trim().toLowerCase() === values.firmName.trim().toLowerCase()
+    );
+    const ticket = createTicket({
+      firmId: matchedFirm?.id,
+      firmNameAr: matchedFirm?.nameAr ?? values.firmName,
+      firmNameEn: matchedFirm?.nameEn ?? values.firmName,
+      requesterName: values.fullName,
+      requesterEmail: values.email,
+      requesterPhone: values.phone,
+      subject: values.subject,
+      description: values.description,
+      category: values.category,
+      priority: values.priority,
+    });
+    setSubmittedTicket(ticket.id);
     toast.success(
       isAr
-        ? `تم تسجيل تذكرة خدمة العملاء رقم ${ticketId} بنجاح`
-        : `Support ticket ${ticketId} created successfully`
+        ? `تم تسجيل تذكرة الدعم رقم ${ticket.id} بنجاح`
+        : `Support ticket ${ticket.id} created successfully`
     );
     reset();
   };
@@ -151,13 +159,25 @@ export default function SupportAndCustomerCarePage() {
             <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] bg-firm-soft text-firm">
               <MailIcon className="size-5" />
             </span>
-            <div className="flex flex-col gap-[4px]">
+            <div className="flex flex-col gap-[6px]">
               <h2 className="text-[16px] font-bold text-ink">
-                {isAr ? "البريد المباشر" : "Direct Email"}
+                {isAr ? "التواصل المباشر" : "Direct contact"}
               </h2>
-              <p dir="ltr" className="font-latin text-[13px] font-bold text-firm">
+              <a
+                href="mailto:care@qadayana.sa"
+                dir="ltr"
+                className="font-latin text-[13px] font-bold text-firm hover:underline"
+              >
                 care@qadayana.sa
-              </p>
+              </a>
+              <a
+                href="tel:+966920012345"
+                dir="ltr"
+                className="font-latin inline-flex items-center gap-[5px] text-[13px] font-bold text-firm hover:underline"
+              >
+                <PhoneIcon className="size-3.5" />
+                920 012 345
+              </a>
             </div>
           </div>
         </div>
@@ -169,9 +189,9 @@ export default function SupportAndCustomerCarePage() {
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-[16px] rounded-[16px] border border-line bg-surface p-[28px]"
+            className="flex flex-col gap-[16px] rounded-[16px] border border-line bg-surface p-[28px] max-sm:p-[20px]"
           >
-            <div className="flex items-center justify-between gap-[10px]">
+            <div className="flex flex-wrap items-center justify-between gap-[10px]">
               <div>
                 <h2 className="text-[22px] font-bold text-ink">
                   {isAr ? "افتح تذكرة دعم أو تواصل" : "Open a customer care ticket"}
@@ -197,6 +217,7 @@ export default function SupportAndCustomerCarePage() {
               >
                 <J2Input
                   id="sup-name"
+                  autoComplete="name"
                   hasError={Boolean(errors.fullName)}
                   placeholder={isAr ? "أحمد العتيبي" : "Ahmad Al-Otaibi"}
                   {...register("fullName")}
@@ -212,6 +233,7 @@ export default function SupportAndCustomerCarePage() {
                   id="sup-email"
                   type="email"
                   dir="ltr"
+                  autoComplete="email"
                   hasError={Boolean(errors.email)}
                   placeholder="name@firm.sa"
                   {...register("email")}
@@ -227,12 +249,49 @@ export default function SupportAndCustomerCarePage() {
               >
                 <J2Input
                   id="sup-firm"
+                  autoComplete="organization"
                   hasError={Boolean(errors.firmName)}
                   placeholder={isAr ? "مكتب الرشيد للمحاماة" : "Al-Rashid Law Firm"}
                   {...register("firmName")}
                 />
               </J2FormField>
 
+              <J2FormField
+                id="sup-phone"
+                label={isAr ? "رقم الجوال (اختياري)" : "Mobile number (optional)"}
+                error={errors.phone?.message}
+                hint={isAr ? "مثال: 0512345678" : "Example: 0512345678"}
+              >
+                <J2Input
+                  id="sup-phone"
+                  type="tel"
+                  dir="ltr"
+                  autoComplete="tel"
+                  hasError={Boolean(errors.phone)}
+                  placeholder="05XXXXXXXX"
+                  {...register("phone")}
+                />
+              </J2FormField>
+            </div>
+
+            <J2FormField
+              id="sup-subject"
+              label={isAr ? "عنوان التذكرة" : "Ticket subject"}
+              error={errors.subject?.message}
+            >
+              <J2Input
+                id="sup-subject"
+                hasError={Boolean(errors.subject)}
+                placeholder={
+                  isAr
+                    ? "مثال: طلب تفعيل مقعد إضافي لمحامٍ"
+                    : "e.g., Activate an additional lawyer seat"
+                }
+                {...register("subject")}
+              />
+            </J2FormField>
+
+            <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
               <J2FormField
                 id="sup-category"
                 label={isAr ? "تصنيف الطلب" : "Request category"}
@@ -252,16 +311,53 @@ export default function SupportAndCustomerCarePage() {
                       >
                         <SelectValue>
                           {isAr
-                            ? categoryLabels[field.value].ar
-                            : categoryLabels[field.value].en}
+                            ? TICKET_CATEGORY_LABELS[field.value].ar
+                            : TICKET_CATEGORY_LABELS[field.value].en}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="rounded-[12px] border border-line bg-surface">
-                        {(
-                          Object.keys(categoryLabels) as SupportFormValues["category"][]
-                        ).map((k) => (
-                          <SelectItem key={k} value={k}>
-                            {isAr ? categoryLabels[k].ar : categoryLabels[k].en}
+                        {TICKET_CATEGORY_OPTIONS.map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {isAr
+                              ? TICKET_CATEGORY_LABELS[key].ar
+                              : TICKET_CATEGORY_LABELS[key].en}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </J2FormField>
+
+              <J2FormField
+                id="sup-priority"
+                label={isAr ? "الأولوية" : "Priority"}
+                error={errors.priority?.message}
+              >
+                <Controller
+                  name="priority"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(val) => val && field.onChange(val)}
+                    >
+                      <SelectTrigger
+                        id="sup-priority"
+                        className="h-[44px] w-full rounded-[12px] border border-line bg-raised px-[14px] text-[14px] font-semibold text-ink"
+                      >
+                        <SelectValue>
+                          {isAr
+                            ? TICKET_PRIORITY_LABELS[field.value].ar
+                            : TICKET_PRIORITY_LABELS[field.value].en}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent className="rounded-[12px] border border-line bg-surface">
+                        {TICKET_PRIORITY_OPTIONS.map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {isAr
+                              ? TICKET_PRIORITY_LABELS[key].ar
+                              : TICKET_PRIORITY_LABELS[key].en}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -274,27 +370,32 @@ export default function SupportAndCustomerCarePage() {
             <J2FormField
               id="sup-msg"
               label={isAr ? "تفاصيل الطلب أو الاستفسار" : "Details & message"}
-              error={errors.message?.message}
+              error={errors.description?.message}
+              hint={
+                isAr
+                  ? "كلما كانت التفاصيل أوضح، كان الرد أسرع وأدق."
+                  : "The clearer the details, the faster and more accurate the response."
+              }
             >
               <J2Textarea
                 id="sup-msg"
                 rows={4}
-                hasError={Boolean(errors.message)}
+                hasError={Boolean(errors.description)}
                 placeholder={
                   isAr
                     ? "اشرح ما تحتاج المساعدة بشأنه وسيتواصل معك فريق خدمة العملاء..."
                     : "Describe how we can help your firm..."
                 }
-                {...register("message")}
+                {...register("description")}
               />
             </J2FormField>
 
-            <div className="flex items-center justify-between gap-[10px] pt-[6px]">
+            <div className="flex flex-wrap items-center justify-between gap-[10px] pt-[6px]">
               <span className="inline-flex items-center gap-[6px] text-[12px] text-j2-muted">
                 <CheckCircle2Icon className="size-4 text-success" />
                 {isAr
-                  ? "استجابة أولى مضمونة لنفس اليوم"
-                  : "Same-day response guarantee"}
+                  ? "تذكرة موثّقة يمكن متابعتها من صفحة تذاكر المكتب"
+                  : "A tracked ticket you can follow from the firm tickets page"}
               </span>
               <J2Button type="submit" j2Variant="admin" disabled={isSubmitting}>
                 {isAr ? "إرسال التذكرة" : "Submit ticket"}

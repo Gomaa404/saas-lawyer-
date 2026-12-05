@@ -15,12 +15,23 @@ import {
   INITIAL_MATTERS,
   INITIAL_PLATFORM_MEMBERS,
   INITIAL_STAFF,
+  INITIAL_TICKETS,
   LawyerRecord,
   MatterRecord,
   MemberRecord,
   StaffRecord,
+  TicketCategory,
+  TicketMessageRecord,
+  TicketPriority,
+  TicketRecord,
+  TicketStatus,
 } from "./demo-data";
 import { Locale } from "./schemas";
+import {
+  addSubscriptionCycle,
+  daysUntilDate,
+  TICKET_STATUS_LABELS,
+} from "./tickets";
 
 export type UserRole = "firm" | "admin" | "lawyer";
 export type FirmPlanKey = "free" | "essential" | "professional" | "custom";
@@ -70,8 +81,30 @@ export interface AppState {
   firmMembers: MemberRecord[];
   platformMembers: MemberRecord[];
   adminFirms: AdminFirmRecord[];
+  tickets: TicketRecord[];
   selectedAdminFirmId: string;
   activeLawyerId: string;
+}
+
+export interface CreateTicketInput {
+  firmId?: string;
+  firmNameAr: string;
+  firmNameEn: string;
+  requesterName: string;
+  requesterEmail: string;
+  requesterPhone?: string;
+  subject: string;
+  description: string;
+  category: TicketCategory;
+  priority: TicketPriority;
+}
+
+export interface CreateTicketReplyInput {
+  authorRole: "firm" | "admin";
+  authorNameAr: string;
+  authorNameEn: string;
+  bodyAr: string;
+  bodyEn: string;
 }
 
 const DEFAULT_STATE: AppState = {
@@ -89,7 +122,7 @@ const DEFAULT_STATE: AppState = {
     accent: "teal",
     customLogoName: null,
     customLogoDataUrl: null,
-    plan: "free",
+    plan: "professional",
     customQuoteStatus: "none",
   },
   publishedPrices: {
@@ -116,9 +149,34 @@ const DEFAULT_STATE: AppState = {
   firmMembers: INITIAL_FIRM_MEMBERS,
   platformMembers: INITIAL_PLATFORM_MEMBERS,
   adminFirms: INITIAL_ADMIN_FIRMS,
+  tickets: INITIAL_TICKETS,
   selectedAdminFirmId: "FIR-0104",
   activeLawyerId: "L-006",
 };
+
+function nextTicketId(tickets: TicketRecord[]): string {
+  const max = tickets.reduce((highest, ticket) => {
+    const numeric = Number.parseInt(ticket.id.replace(/\D/g, ""), 10);
+    return Number.isFinite(numeric) ? Math.max(highest, numeric) : highest;
+  }, 4000);
+  return `TK-${max + 1}`;
+}
+
+function systemTicketMessage(
+  ticket: TicketRecord,
+  bodyAr: string,
+  bodyEn: string
+): TicketMessageRecord {
+  return {
+    id: `MSG-${ticket.id}-${Date.now()}`,
+    authorNameAr: "النظام",
+    authorNameEn: "System",
+    authorRole: "system",
+    bodyAr,
+    bodyEn,
+    createdAt: new Date().toISOString(),
+  };
+}
 
 const LEGACY_THREE_SEED_IDS = {
   hearings: new Set(["H-103", "H-104", "H-105"]),
@@ -188,6 +246,22 @@ interface StoreContextValue {
   deleteStaff: (staffId: string) => void;
   toggleStaffActive: (staffId: string) => void;
   setActiveLawyerId: (lawyerId: string) => void;
+  createTicket: (input: CreateTicketInput) => TicketRecord;
+  assignTicket: (ticketId: string, assigneeId: string | null) => void;
+  updateTicketStatus: (ticketId: string, status: TicketStatus) => void;
+  replyToTicket: (ticketId: string, input: CreateTicketReplyInput) => void;
+  renewSubscription: (
+    firmId: string,
+    cycle: "monthly" | "annual",
+    seats: number
+  ) => void;
+  changeSubscriptionPlan: (
+    firmId: string,
+    planKey: "essential" | "professional",
+    cycle: "monthly" | "annual",
+    seats: number
+  ) => void;
+  cancelSubscription: (firmId: string, reason: string) => void;
   resetDemoState: () => void;
 }
 
@@ -219,11 +293,31 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
                   c.status === "inactive" ? ("inactive" as const) : ("active" as const),
               }))
             : undefined;
+          const normalizedAdminFirms = Array.isArray(parsed.adminFirms)
+            ? parsed.adminFirms.map((firm, index) => {
+                const fallback =
+                  INITIAL_ADMIN_FIRMS.find((item) => item.id === firm.id) ??
+                  INITIAL_ADMIN_FIRMS[index % INITIAL_ADMIN_FIRMS.length];
+                return {
+                  ...fallback,
+                  ...firm,
+                  billingCycle: firm.billingCycle ?? fallback.billingCycle,
+                  subscriptionStartDate:
+                    firm.subscriptionStartDate ?? fallback.subscriptionStartDate,
+                  subscriptionEndDate:
+                    firm.subscriptionEndDate ?? fallback.subscriptionEndDate,
+                  subscriptionStatus:
+                    firm.subscriptionStatus ?? fallback.subscriptionStatus,
+                };
+              })
+            : undefined;
           setState((prev) => ({
             ...prev,
             ...parsed,
             activeRole: normalizedRole,
             ...(normalizedClients ? { clients: normalizedClients } : {}),
+            ...(normalizedAdminFirms ? { adminFirms: normalizedAdminFirms } : {}),
+            ...(Array.isArray(parsed.tickets) ? { tickets: parsed.tickets } : {}),
             ...(hasUntouchedLegacySeed(parsed.hearings, LEGACY_THREE_SEED_IDS.hearings)
               ? { hearings: INITIAL_HEARINGS }
               : {}),
@@ -715,6 +809,209 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, activeLawyerId: lawyerId }));
   }, []);
 
+  const createTicket = useCallback(
+    (input: CreateTicketInput) => {
+      const now = new Date().toISOString();
+      const id = nextTicketId(state.tickets);
+      const record: TicketRecord = {
+        id,
+        firmId: input.firmId,
+        firmNameAr: input.firmNameAr,
+        firmNameEn: input.firmNameEn,
+        requesterName: input.requesterName,
+        requesterEmail: input.requesterEmail,
+        requesterPhone: input.requesterPhone || undefined,
+        subjectAr: input.subject,
+        subjectEn: input.subject,
+        descriptionAr: input.description,
+        descriptionEn: input.description,
+        category: input.category,
+        priority: input.priority,
+        status: "open",
+        assigneeId: null,
+        createdAt: now,
+        updatedAt: now,
+        messages: [
+          {
+            id: `MSG-${id}-1`,
+            authorNameAr: input.requesterName,
+            authorNameEn: input.requesterName,
+            authorRole: "firm",
+            bodyAr: input.description,
+            bodyEn: input.description,
+            createdAt: now,
+          },
+        ],
+      };
+      setState((prev) => ({
+        ...prev,
+        tickets: [record, ...prev.tickets],
+      }));
+      return record;
+    },
+    [state.tickets]
+  );
+
+  const assignTicket = useCallback(
+    (ticketId: string, assigneeId: string | null) => {
+      setState((prev) => {
+        const member = assigneeId
+          ? prev.platformMembers.find((item) => item.id === assigneeId)
+          : null;
+        return {
+          ...prev,
+          tickets: prev.tickets.map((ticket) => {
+            if (ticket.id !== ticketId) return ticket;
+            const now = new Date().toISOString();
+            const message = systemTicketMessage(
+              ticket,
+              member
+                ? `تم إسناد التذكرة إلى ${member.nameAr}.`
+                : "تم إلغاء إسناد التذكرة.",
+              member
+                ? `Ticket assigned to ${member.nameEn}.`
+                : "Ticket assignment cleared."
+            );
+            return {
+              ...ticket,
+              assigneeId: member?.id ?? null,
+              assigneeNameAr: member?.nameAr,
+              assigneeNameEn: member?.nameEn,
+              updatedAt: now,
+              messages: [...ticket.messages, message],
+            };
+          }),
+        };
+      });
+    },
+    []
+  );
+
+  const updateTicketStatus = useCallback(
+    (ticketId: string, status: TicketStatus) => {
+      setState((prev) => ({
+        ...prev,
+        tickets: prev.tickets.map((ticket) => {
+          if (ticket.id !== ticketId || ticket.status === status) return ticket;
+          const now = new Date().toISOString();
+          const labels = TICKET_STATUS_LABELS[status];
+          const message = systemTicketMessage(
+            ticket,
+            `تم تغيير حالة التذكرة إلى «${labels.ar}».`,
+            `Ticket status changed to ${labels.en}.`
+          );
+          return {
+            ...ticket,
+            status,
+            updatedAt: now,
+            messages: [...ticket.messages, message],
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const replyToTicket = useCallback(
+    (ticketId: string, input: CreateTicketReplyInput) => {
+      setState((prev) => ({
+        ...prev,
+        tickets: prev.tickets.map((ticket) => {
+          if (ticket.id !== ticketId) return ticket;
+          const now = new Date().toISOString();
+          return {
+            ...ticket,
+            updatedAt: now,
+            messages: [
+              ...ticket.messages,
+              {
+                id: `MSG-${ticket.id}-${Date.now()}`,
+                authorNameAr: input.authorNameAr,
+                authorNameEn: input.authorNameEn,
+                authorRole: input.authorRole,
+                bodyAr: input.bodyAr,
+                bodyEn: input.bodyEn,
+                createdAt: now,
+              },
+            ],
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const renewSubscription = useCallback(
+    (firmId: string, cycle: "monthly" | "annual", seats: number) => {
+      setState((prev) => ({
+        ...prev,
+        adminFirms: prev.adminFirms.map((firm) => {
+          if (firm.id !== firmId) return firm;
+          const startDate = new Date().toISOString().slice(0, 10);
+          const endDate = addSubscriptionCycle(startDate, cycle);
+          return {
+            ...firm,
+            billingCycle: cycle,
+            seatsTotal: Math.max(seats, firm.seatsUsed),
+            subscriptionStartDate: startDate,
+            subscriptionEndDate: endDate,
+            subscriptionStatus: "active",
+            status: "active",
+            daysUntilRenewal: daysUntilDate(endDate),
+            cancelReason: undefined,
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const changeSubscriptionPlan = useCallback(
+    (
+      firmId: string,
+      planKey: "essential" | "professional",
+      cycle: "monthly" | "annual",
+      seats: number
+    ) => {
+      setState((prev) => ({
+        ...prev,
+        adminFirms: prev.adminFirms.map((firm) => {
+          if (firm.id !== firmId) return firm;
+          const startDate = new Date().toISOString().slice(0, 10);
+          const endDate = addSubscriptionCycle(startDate, cycle);
+          return {
+            ...firm,
+            planKey,
+            billingCycle: cycle,
+            seatsTotal: Math.max(seats, firm.seatsUsed),
+            subscriptionStartDate: startDate,
+            subscriptionEndDate: endDate,
+            subscriptionStatus: "active",
+            status: "active",
+            daysUntilRenewal: daysUntilDate(endDate),
+            cancelReason: undefined,
+          };
+        }),
+      }));
+    },
+    []
+  );
+
+  const cancelSubscription = useCallback((firmId: string, reason: string) => {
+    setState((prev) => ({
+      ...prev,
+      adminFirms: prev.adminFirms.map((firm) =>
+        firm.id === firmId
+          ? {
+              ...firm,
+              subscriptionStatus: "cancelled",
+              cancelReason: reason,
+            }
+          : firm
+      ),
+    }));
+  }, []);
+
   const resetDemoState = useCallback(() => {
     setState(DEFAULT_STATE);
     try {
@@ -774,6 +1071,13 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         deleteStaff,
         toggleStaffActive,
         setActiveLawyerId,
+        createTicket,
+        assignTicket,
+        updateTicketStatus,
+        replyToTicket,
+        renewSubscription,
+        changeSubscriptionPlan,
+        cancelSubscription,
         resetDemoState,
       }}
     >

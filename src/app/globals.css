@@ -508,6 +508,165 @@
   animation: j2-loader-beam 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* ==========================================================================
+   Landing page scroll reveal + editorial accents
+   Scoped to the public marketing landing experience only.
+   ========================================================================== */
+.j2-landing-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.j2-landing-reveal[data-direction="start"] {
+  transform: translate3d(30px, 0, 0);
+}
+
+.j2-landing-reveal[data-direction="end"] {
+  transform: translate3d(-30px, 0, 0);
+}
+
+.j2-landing-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes j2-landing-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.j2-landing-float {
+  animation: j2-landing-float-soft 6s ease-in-out infinite;
+}
+
+.j2-landing-float-slow {
+  animation: j2-landing-float-soft 7.5s ease-in-out infinite;
+}
+
+@keyframes j2-landing-pulse-ring {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.j2-landing-pulse-ring {
+  animation: j2-landing-pulse-ring 3.4s ease-out infinite;
+}
+
+/* Infinite full-page screenshot marquee (track is duplicated in markup) */
+@keyframes j2-landing-screens-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.j2-screens-track {
+  animation: j2-landing-screens-marquee 90s linear infinite;
+  will-change: transform;
+}
+
+.j2-screens-marquee:hover .j2-screens-track,
+.j2-screens-marquee:focus-within .j2-screens-track {
+  animation-play-state: paused;
+}
+
+/* Diagonal language/theme marquee rows (duration/direction set inline) */
+@keyframes j2-lang-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.j2-lang-track {
+  animation-name: j2-lang-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.j2-lang-canvas:hover .j2-lang-track,
+.j2-lang-canvas:focus-within .j2-lang-track {
+  animation-play-state: paused;
+}
+
+.j2-lang-mask {
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    );
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j2-landing-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .j2-landing-float,
+  .j2-landing-float-slow,
+  .j2-landing-pulse-ring {
+    animation: none !important;
+  }
+
+  .j2-screens-track,
+  .j2-lang-track {
+    animation: none !important;
+  }
+
+  .j2-screens-marquee {
+    overflow-x: auto !important;
+  }
+}
+
 /* Reduced motion safeguard per Figma handoff spec (60:5278) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

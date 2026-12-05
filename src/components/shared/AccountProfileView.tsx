@@ -58,6 +58,8 @@ export function AccountProfileView({ mode }: { mode: "firm" | "admin" }) {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<AccountValues>({
+    mode: "onTouched",
+    reValidateMode: "onChange",
     resolver: zodResolver(schema),
     defaultValues: {
       name: defaultName,

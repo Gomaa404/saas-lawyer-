@@ -94,6 +94,8 @@ export interface MemberRecord {
   scope: "firm" | "platform";
 }
 
+export type AdminSubscriptionStatus = "active" | "cancelled";
+
 export interface AdminFirmRecord {
   id: string;
   nameAr: string;
@@ -103,6 +105,11 @@ export interface AdminFirmRecord {
   seatsUsed: number;
   seatsTotal: number;
   daysUntilRenewal: number;
+  billingCycle: "monthly" | "annual";
+  subscriptionStartDate: string;
+  subscriptionEndDate: string;
+  subscriptionStatus: AdminSubscriptionStatus;
+  cancelReason?: string;
   client: {
     id: string;
     nameAr: string;
@@ -112,6 +119,53 @@ export interface AdminFirmRecord {
     latestAuditAr: string;
     latestAuditEn: string;
   };
+}
+
+/* ==========================================================================
+   Support tickets
+   ========================================================================== */
+
+export type TicketStatus = "open" | "in_progress" | "resolved" | "closed";
+export type TicketPriority = "urgent" | "high" | "normal" | "low";
+export type TicketCategory =
+  | "technical"
+  | "billing"
+  | "onboarding"
+  | "account"
+  | "matters"
+  | "other";
+
+export interface TicketMessageRecord {
+  id: string;
+  authorNameAr: string;
+  authorNameEn: string;
+  authorRole: "firm" | "admin" | "system";
+  bodyAr: string;
+  bodyEn: string;
+  createdAt: string;
+}
+
+export interface TicketRecord {
+  id: string;
+  firmId?: string;
+  firmNameAr: string;
+  firmNameEn: string;
+  requesterName: string;
+  requesterEmail: string;
+  requesterPhone?: string;
+  subjectAr: string;
+  subjectEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  category: TicketCategory;
+  priority: TicketPriority;
+  status: TicketStatus;
+  assigneeId?: string | null;
+  assigneeNameAr?: string;
+  assigneeNameEn?: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: TicketMessageRecord[];
 }
 
 export const INITIAL_MATTERS: MatterRecord[] = [
@@ -938,6 +992,17 @@ export const INITIAL_PLATFORM_MEMBERS: MemberRecord[] = [
   },
 ];
 
+function isoDateFromNow(days: number): string {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function isoHoursAgo(hours: number): string {
+  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+}
+
 export const INITIAL_ADMIN_FIRMS: AdminFirmRecord[] = [
   {
     id: "FIR-0104",
@@ -948,6 +1013,10 @@ export const INITIAL_ADMIN_FIRMS: AdminFirmRecord[] = [
     seatsUsed: 10,
     seatsTotal: 12,
     daysUntilRenewal: 37,
+    billingCycle: "annual",
+    subscriptionStartDate: isoDateFromNow(-328),
+    subscriptionEndDate: isoDateFromNow(37),
+    subscriptionStatus: "active",
     client: {
       id: "CL-014",
       nameAr: "شركة مدار للتجارة",
@@ -967,6 +1036,10 @@ export const INITIAL_ADMIN_FIRMS: AdminFirmRecord[] = [
     seatsUsed: 2,
     seatsTotal: 3,
     daysUntilRenewal: 14,
+    billingCycle: "monthly",
+    subscriptionStartDate: isoDateFromNow(-14),
+    subscriptionEndDate: isoDateFromNow(14),
+    subscriptionStatus: "active",
     client: {
       id: "CL-021",
       nameAr: "شركة النخبة القابضة",
@@ -986,6 +1059,10 @@ export const INITIAL_ADMIN_FIRMS: AdminFirmRecord[] = [
     seatsUsed: 8,
     seatsTotal: 12,
     daysUntilRenewal: 22,
+    billingCycle: "monthly",
+    subscriptionStartDate: isoDateFromNow(-8),
+    subscriptionEndDate: isoDateFromNow(22),
+    subscriptionStatus: "active",
     client: {
       id: "CL-033",
       nameAr: "مجموعة العمران",
@@ -995,6 +1072,277 @@ export const INITIAL_ADMIN_FIRMS: AdminFirmRecord[] = [
       latestAuditAr: "إيقاف التنزيل مفعّل في هذا النطاق",
       latestAuditEn: "Downloads disabled for this scope",
     },
+  },
+];
+
+export const INITIAL_TICKETS: TicketRecord[] = [
+  {
+    id: "TK-4012",
+    firmId: "FIR-0104",
+    firmNameAr: "مكتب الرشيد للمحاماة",
+    firmNameEn: "Al-Rashid Law Firm",
+    requesterName: "سارة الرشيد",
+    requesterEmail: "owner@example.com",
+    subjectAr: "تفعيل مقعد إضافي لمحامٍ متدرب",
+    subjectEn: "Activate additional associate lawyer seat",
+    descriptionAr:
+      "نحتاج تفعيل مقعد إضافي للزميل خالد بعد انضمامه هذا الأسبوع، مع الحفاظ على الباقة الاحترافية الحالية.",
+    descriptionEn:
+      "We need to activate an additional seat for Khaled who joined this week, keeping our current Professional plan.",
+    category: "account",
+    priority: "high",
+    status: "open",
+    assigneeId: null,
+    createdAt: isoHoursAgo(5),
+    updatedAt: isoHoursAgo(5),
+    messages: [
+      {
+        id: "MSG-4012-1",
+        authorNameAr: "سارة الرشيد",
+        authorNameEn: "Sara Al-Rashid",
+        authorRole: "firm",
+        bodyAr:
+          "نحتاج تفعيل مقعد إضافي للزميل خالد بعد انضمامه هذا الأسبوع، مع الحفاظ على الباقة الاحترافية الحالية.",
+        bodyEn:
+          "We need to activate an additional seat for Khaled who joined this week, keeping our current Professional plan.",
+        createdAt: isoHoursAgo(5),
+      },
+    ],
+  },
+  {
+    id: "TK-4008",
+    firmId: "FIR-0104",
+    firmNameAr: "مكتب الرشيد للمحاماة",
+    firmNameEn: "Al-Rashid Law Firm",
+    requesterName: "عبدالله الحربي",
+    requesterEmail: "ops@example.com",
+    subjectAr: "استيراد ملفات قضايا قديمة من جدول Excel",
+    subjectEn: "Import legacy case files from Excel",
+    descriptionAr:
+      "لدينا ملف Excel يضم 42 قضية قديمة ونحتاج استيرادها دون فقدان أسماء الموكلين أو تواريخ الجلسات.",
+    descriptionEn:
+      "We have an Excel file with 42 legacy matters and need to import them without losing client names or hearing dates.",
+    category: "onboarding",
+    priority: "normal",
+    status: "in_progress",
+    assigneeId: "PLT-003",
+    assigneeNameAr: "ندى منصور",
+    assigneeNameEn: "Nada Mansour",
+    createdAt: isoHoursAgo(30),
+    updatedAt: isoHoursAgo(3),
+    messages: [
+      {
+        id: "MSG-4008-1",
+        authorNameAr: "عبدالله الحربي",
+        authorNameEn: "Abdullah Al-Harbi",
+        authorRole: "firm",
+        bodyAr:
+          "لدينا ملف Excel يضم 42 قضية قديمة ونحتاج استيرادها دون فقدان أسماء الموكلين أو تواريخ الجلسات.",
+        bodyEn:
+          "We have an Excel file with 42 legacy matters and need to import them without losing client names or hearing dates.",
+        createdAt: isoHoursAgo(30),
+      },
+      {
+        id: "MSG-4008-2",
+        authorNameAr: "ندى منصور",
+        authorNameEn: "Nada Mansour",
+        authorRole: "admin",
+        bodyAr:
+          "تم استلام الملف ومراجعة الأعمدة. أرسلنا قالب الاستيراد المعتمد وسنكمل النقل خلال يوم عمل واحد.",
+        bodyEn:
+          "The file was received and the columns reviewed. We sent the approved import template and will finish within one business day.",
+        createdAt: isoHoursAgo(4),
+      },
+    ],
+  },
+  {
+    id: "TK-4001",
+    firmId: "FIR-0104",
+    firmNameAr: "مكتب الرشيد للمحاماة",
+    firmNameEn: "Al-Rashid Law Firm",
+    requesterName: "سارة الرشيد",
+    requesterEmail: "owner@example.com",
+    subjectAr: "إصدار فاتورة ضريبية معتمدة للربع الحالي",
+    subjectEn: "Official quarterly tax invoice copy",
+    descriptionAr:
+      "نحتاج نسخة PDF معتمدة من فاتورة الربع الحالي لإرفاقها في الإقرار الضريبي للمكتب.",
+    descriptionEn:
+      "We need a certified PDF copy of the current quarter's invoice for the firm's tax filing.",
+    category: "billing",
+    priority: "normal",
+    status: "resolved",
+    assigneeId: "PLT-002",
+    assigneeNameAr: "ليلى سالم",
+    assigneeNameEn: "Layla Salem",
+    createdAt: isoHoursAgo(72),
+    updatedAt: isoHoursAgo(24),
+    messages: [
+      {
+        id: "MSG-4001-1",
+        authorNameAr: "سارة الرشيد",
+        authorNameEn: "Sara Al-Rashid",
+        authorRole: "firm",
+        bodyAr:
+          "نحتاج نسخة PDF معتمدة من فاتورة الربع الحالي لإرفاقها في الإقرار الضريبي للمكتب.",
+        bodyEn:
+          "We need a certified PDF copy of the current quarter's invoice for the firm's tax filing.",
+        createdAt: isoHoursAgo(72),
+      },
+      {
+        id: "MSG-4001-2",
+        authorNameAr: "ليلى سالم",
+        authorNameEn: "Layla Salem",
+        authorRole: "admin",
+        bodyAr:
+          "تم إصدار الفاتورة الضريبية المعتمدة وإرسالها إلى بريد مالك المكتب، ويمكن تنزيلها أيضًا من صفحة الفوترة.",
+        bodyEn:
+          "The certified tax invoice was issued and emailed to the firm owner. It can also be downloaded from Billing.",
+        createdAt: isoHoursAgo(26),
+      },
+      {
+        id: "MSG-4001-3",
+        authorNameAr: "النظام",
+        authorNameEn: "System",
+        authorRole: "system",
+        bodyAr: "تم تغيير حالة التذكرة إلى «تم الحل».",
+        bodyEn: "Ticket status changed to Resolved.",
+        createdAt: isoHoursAgo(24),
+      },
+    ],
+  },
+  {
+    id: "TK-2044",
+    firmId: "FIR-0104",
+    firmNameAr: "مكتب الرشيد للمحاماة",
+    firmNameEn: "Al-Rashid Law Firm",
+    requesterName: "نورة القحطاني",
+    requesterEmail: "finance@alrashid.sa",
+    subjectAr: "لم يصل إشعار تجديد الاشتراك السنوي",
+    subjectEn: "Annual renewal notice not received",
+    descriptionAr:
+      "لم نستلم إشعار التجديد قبل 7 أيام كما هو معتاد، ونريد التأكد من موعد تجديد الباقة الاحترافية.",
+    descriptionEn:
+      "We did not receive the 7-day renewal notice as usual and want to confirm the Professional plan renewal date.",
+    category: "billing",
+    priority: "high",
+    status: "open",
+    assigneeId: null,
+    createdAt: isoHoursAgo(9),
+    updatedAt: isoHoursAgo(9),
+    messages: [
+      {
+        id: "MSG-2044-1",
+        authorNameAr: "نورة القحطاني",
+        authorNameEn: "Noura Al-Qahtani",
+        authorRole: "firm",
+        bodyAr:
+          "لم نستلم إشعار التجديد قبل 7 أيام كما هو معتاد، ونريد التأكد من موعد تجديد الباقة الاحترافية.",
+        bodyEn:
+          "We did not receive the 7-day renewal notice as usual and want to confirm the Professional plan renewal date.",
+        createdAt: isoHoursAgo(9),
+      },
+    ],
+  },
+  {
+    id: "TK-2041",
+    firmId: "FIR-0103",
+    firmNameAr: "مكتب المنارة القانوني",
+    firmNameEn: "Al-Manara Legal",
+    requesterName: "خالد الدوسري",
+    requesterEmail: "it@manara.example",
+    subjectAr: "استيراد ملفات القضايا من جدول Excel",
+    subjectEn: "Import existing matters from Excel sheet",
+    descriptionAr:
+      "نحتاج استيراد 18 قضية و31 موكلًا من ملف Excel إلى مساحة المكتب قبل بداية الشهر.",
+    descriptionEn:
+      "We need to import 18 matters and 31 clients from an Excel file before the start of the month.",
+    category: "onboarding",
+    priority: "normal",
+    status: "in_progress",
+    assigneeId: "PLT-003",
+    assigneeNameAr: "ندى منصور",
+    assigneeNameEn: "Nada Mansour",
+    createdAt: isoHoursAgo(36),
+    updatedAt: isoHoursAgo(12),
+    messages: [
+      {
+        id: "MSG-2041-1",
+        authorNameAr: "خالد الدوسري",
+        authorNameEn: "Khaled Al-Dosari",
+        authorRole: "firm",
+        bodyAr:
+          "نحتاج استيراد 18 قضية و31 موكلًا من ملف Excel إلى مساحة المكتب قبل بداية الشهر.",
+        bodyEn:
+          "We need to import 18 matters and 31 clients from an Excel file before the start of the month.",
+        createdAt: isoHoursAgo(36),
+      },
+      {
+        id: "MSG-2041-2",
+        authorNameAr: "ندى منصور",
+        authorNameEn: "Nada Mansour",
+        authorRole: "admin",
+        bodyAr:
+          "تم تعيين التذكرة لي ومراجعة الملف. بانتظار تأكيد أسماء الموكلين المكررين قبل الإكمال.",
+        bodyEn:
+          "The ticket is assigned to me and the file has been reviewed. Awaiting confirmation on duplicate client names before finalizing.",
+        createdAt: isoHoursAgo(12),
+      },
+    ],
+  },
+  {
+    id: "TK-2038",
+    firmId: "FIR-0102",
+    firmNameAr: "شركة سند القانونية",
+    firmNameEn: "Sanad Legal Co.",
+    requesterName: "هند العتيبي",
+    requesterEmail: "billing@sanad.example",
+    subjectAr: "إصدار فاتورة ضريبية ربع سنوية",
+    subjectEn: "Generate quarterly tax invoice",
+    descriptionAr:
+      "نطلب إعادة إصدار فاتورة الربع الثالث باسم الشركة بعد تحديث الرقم الضريبي.",
+    descriptionEn:
+      "Please reissue the Q3 invoice under the company name after our VAT number was updated.",
+    category: "billing",
+    priority: "normal",
+    status: "resolved",
+    assigneeId: "PLT-002",
+    assigneeNameAr: "ليلى سالم",
+    assigneeNameEn: "Layla Salem",
+    createdAt: isoHoursAgo(96),
+    updatedAt: isoHoursAgo(48),
+    messages: [
+      {
+        id: "MSG-2038-1",
+        authorNameAr: "هند العتيبي",
+        authorNameEn: "Hind Al-Otaibi",
+        authorRole: "firm",
+        bodyAr:
+          "نطلب إعادة إصدار فاتورة الربع الثالث باسم الشركة بعد تحديث الرقم الضريبي.",
+        bodyEn:
+          "Please reissue the Q3 invoice under the company name after our VAT number was updated.",
+        createdAt: isoHoursAgo(96),
+      },
+      {
+        id: "MSG-2038-2",
+        authorNameAr: "ليلى سالم",
+        authorNameEn: "Layla Salem",
+        authorRole: "admin",
+        bodyAr:
+          "تم تحديث الرقم الضريبي وإعادة إصدار الفاتورة، والنسخة الجديدة متاحة في صفحة الفوترة.",
+        bodyEn:
+          "The VAT number was updated and the invoice reissued. The new copy is available on the Billing page.",
+        createdAt: isoHoursAgo(50),
+      },
+      {
+        id: "MSG-2038-3",
+        authorNameAr: "النظام",
+        authorNameEn: "System",
+        authorRole: "system",
+        bodyAr: "تم تغيير حالة التذكرة إلى «تم الحل».",
+        bodyEn: "Ticket status changed to Resolved.",
+        createdAt: isoHoursAgo(48),
+      },
+    ],
   },
 ];
 

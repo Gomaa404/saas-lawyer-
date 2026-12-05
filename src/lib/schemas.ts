@@ -368,6 +368,38 @@ export function createDocumentSchema(locale: Locale) {
   });
 }
 
+export function createInvoiceSchema(locale: Locale) {
+  return z.object({
+    clientId: z
+      .string()
+      .trim()
+      .min(
+        1,
+        msg(locale, "اختر الموكل المرتبط بالفاتورة", "Select the invoice client")
+      ),
+    matterId: z
+      .string()
+      .trim()
+      .min(
+        1,
+        msg(locale, "اختر القضية المرتبطة بالفاتورة", "Select the linked matter")
+      ),
+    amount: z.coerce
+      .number({
+        message: msg(locale, "أدخل مبلغ الفاتورة كرقم صحيح", "Enter a valid invoice amount"),
+      })
+      .int(msg(locale, "المبلغ يجب أن يكون عددًا صحيحًا بالريال", "Amount must be a whole SAR value"))
+      .min(
+        100,
+        msg(locale, "الحد الأدنى لقيمة الفاتورة 100 ر.س", "Minimum invoice amount is SAR 100")
+      )
+      .max(
+        1000000,
+        msg(locale, "قيمة الفاتورة كبيرة جدًا", "Invoice amount is too large")
+      ),
+  });
+}
+
 export function createClientSchema(locale: Locale) {
   return z.object({
     nameAr: z
@@ -418,5 +450,198 @@ export function createStaffSchema(locale: Locale) {
       .trim()
       .min(2, msg(locale, "القسم أو التخصص مطلوب", "Department or role is required")),
     status: z.enum(["active", "invite_pending", "inactive"]),
+  });
+}
+
+/* ==========================================================================
+   Support tickets
+   ========================================================================== */
+
+export const TICKET_CATEGORY_OPTIONS = [
+  "technical",
+  "billing",
+  "onboarding",
+  "account",
+  "matters",
+  "other",
+] as const;
+
+export const TICKET_PRIORITY_OPTIONS = ["urgent", "high", "normal", "low"] as const;
+
+export const TICKET_STATUS_OPTIONS = [
+  "open",
+  "in_progress",
+  "resolved",
+  "closed",
+] as const;
+
+export type TicketCategoryValue = (typeof TICKET_CATEGORY_OPTIONS)[number];
+export type TicketPriorityValue = (typeof TICKET_PRIORITY_OPTIONS)[number];
+export type TicketStatusValue = (typeof TICKET_STATUS_OPTIONS)[number];
+
+/**
+ * Accepts Saudi mobile numbers written as 05XXXXXXXX, 5XXXXXXXX,
+ * +9665XXXXXXXX or 009665XXXXXXXX. Empty values are allowed because most
+ * firm forms treat the phone as optional.
+ */
+export function isValidSaudiPhone(value: string): boolean {
+  const normalized = value.replace(/[\s-]/g, "");
+  return /^(?:(?:\+?966)|0)?5\d{8}$/.test(normalized);
+}
+
+export function createTicketSchema(locale: Locale) {
+  return z.object({
+    subject: z
+      .string()
+      .trim()
+      .min(
+        5,
+        msg(
+          locale,
+          "عنوان التذكرة يجب أن يكون 5 أحرف على الأقل",
+          "Ticket subject must be at least 5 characters"
+        )
+      )
+      .max(
+        120,
+        msg(locale, "عنوان التذكرة يجب ألا يتجاوز 120 حرفًا", "Ticket subject must not exceed 120 characters")
+      ),
+    description: z
+      .string()
+      .trim()
+      .min(
+        20,
+        msg(
+          locale,
+          "اشرح المشكلة بتفاصيل كافية (20 حرفًا على الأقل)",
+          "Describe the issue in enough detail (at least 20 characters)"
+        )
+      )
+      .max(
+        2000,
+        msg(locale, "الوصف طويل جدًا (2000 حرف كحد أقصى)", "Description is too long (max 2000 characters)")
+      ),
+    category: z.enum(TICKET_CATEGORY_OPTIONS, {
+      message: msg(locale, "اختر تصنيف التذكرة", "Select a ticket category"),
+    }),
+    priority: z.enum(TICKET_PRIORITY_OPTIONS, {
+      message: msg(locale, "اختر أولوية التذكرة", "Select ticket priority"),
+    }),
+  });
+}
+
+export function createPublicTicketSchema(locale: Locale) {
+  return createTicketSchema(locale).extend({
+    fullName: z
+      .string()
+      .trim()
+      .min(
+        2,
+        msg(locale, "الاسم الكامل مطلوب (حرفان على الأقل)", "Full name is required (min 2 characters)")
+      )
+      .max(80, msg(locale, "الاسم طويل جدًا", "Name is too long")),
+    email: z
+      .string()
+      .trim()
+      .min(1, msg(locale, "البريد الإلكتروني مطلوب", "Email address is required"))
+      .email(msg(locale, "أدخل بريدًا إلكترونيًا صحيحًا", "Enter a valid email address")),
+    firmName: z
+      .string()
+      .trim()
+      .min(2, msg(locale, "اسم المكتب أو الجهة مطلوب", "Firm or organization name is required"))
+      .max(120, msg(locale, "اسم المكتب طويل جدًا", "Firm name is too long")),
+    phone: z
+      .string()
+      .trim()
+      .max(20, msg(locale, "رقم الجوال طويل جدًا", "Phone number is too long"))
+      .refine((value) => !value || isValidSaudiPhone(value), {
+        message: msg(
+          locale,
+          "أدخل رقم جوال سعودي صحيح (مثال: 05XXXXXXXX)",
+          "Enter a valid Saudi mobile number (e.g. 05XXXXXXXX)"
+        ),
+      })
+      .optional()
+      .or(z.literal("")),
+  });
+}
+
+export function createTicketReplySchema(locale: Locale) {
+  return z.object({
+    body: z
+      .string()
+      .trim()
+      .min(
+        2,
+        msg(locale, "اكتب نص الرد قبل الإرسال", "Write a reply before sending")
+      )
+      .max(
+        1500,
+        msg(locale, "الرد طويل جدًا (1500 حرف كحد أقصى)", "Reply is too long (max 1500 characters)")
+      ),
+  });
+}
+
+/* ==========================================================================
+   Subscriptions
+   ========================================================================== */
+
+export const SUBSCRIPTION_CYCLE_OPTIONS = ["monthly", "annual"] as const;
+
+export function createRenewSubscriptionSchema(locale: Locale) {
+  return z.object({
+    cycle: z.enum(SUBSCRIPTION_CYCLE_OPTIONS, {
+      message: msg(locale, "اختر دورة الفوترة", "Select a billing cycle"),
+    }),
+    seats: z.coerce
+      .number({
+        message: msg(locale, "أدخل عدد المقاعد كرقم صحيح", "Enter a valid seat count"),
+      })
+      .int(msg(locale, "عدد المقاعد يجب أن يكون عددًا صحيحًا", "Seats must be a whole number"))
+      .min(1, msg(locale, "عدد المقاعد يجب أن يكون 1 على الأقل", "At least 1 seat is required"))
+      .max(500, msg(locale, "عدد المقاعد كبير جدًا", "Seat count is too large")),
+    note: z
+      .string()
+      .trim()
+      .max(300, msg(locale, "الملاحظة طويلة جدًا", "Note is too long"))
+      .optional(),
+  });
+}
+
+export function createUpgradeSubscriptionSchema(locale: Locale) {
+  return z.object({
+    planKey: z.enum(["essential", "professional"], {
+      message: msg(locale, "اختر الباقة الجديدة", "Select the new plan"),
+    }),
+    cycle: z.enum(SUBSCRIPTION_CYCLE_OPTIONS, {
+      message: msg(locale, "اختر دورة الفوترة", "Select a billing cycle"),
+    }),
+    seats: z.coerce
+      .number({
+        message: msg(locale, "أدخل عدد المقاعد كرقم صحيح", "Enter a valid seat count"),
+      })
+      .int(msg(locale, "عدد المقاعد يجب أن يكون عددًا صحيحًا", "Seats must be a whole number"))
+      .min(1, msg(locale, "عدد المقاعد يجب أن يكون 1 على الأقل", "At least 1 seat is required"))
+      .max(500, msg(locale, "عدد المقاعد كبير جدًا", "Seat count is too large")),
+  });
+}
+
+export function createCancelSubscriptionSchema(locale: Locale) {
+  return z.object({
+    reason: z
+      .string()
+      .trim()
+      .min(
+        10,
+        msg(
+          locale,
+          "وضح سبب الإلغاء (10 أحرف على الأقل)",
+          "Tell us why you are cancelling (at least 10 characters)"
+        )
+      )
+      .max(
+        500,
+        msg(locale, "السبب طويل جدًا (500 حرف كحد أقصى)", "Reason is too long (max 500 characters)")
+      ),
   });
 }
